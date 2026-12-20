@@ -183,6 +183,36 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .fr .acts .danger{border-color:var(--red);color:var(--red)}
 .fr .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid #D8D0C0;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .fr .login input{height:52px;font-size:22px;letter-spacing:.2em}
+.fr .tbl{position:relative}
+.fr .tbl.is-switch{min-height:320px}
+.fr .tbl.is-switch table{visibility:hidden}
+.fr .tbl.is-refresh button,.fr .tbl.is-refresh select{pointer-events:none;opacity:.45}
+.fr .tbl-cover{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;gap:12px;font-size:20px;font-weight:700;color:var(--ink)}
+.fr .loading-chip{display:inline-flex;align-items:center;gap:8px;background:#1C1B19;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+.fr .loading-chip .spin{width:14px;height:14px;border-width:2px;border-color:#fff #fff #fff transparent}
+.fr .loadbox{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:20vh;font-size:20px;font-weight:700}
+.spin{display:inline-block;width:24px;height:24px;border:3px solid var(--ink);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fr .nav .monthbtn{background:#1C1B19;color:#fff;border-color:#1C1B19;font-weight:700}
+.fr-month{max-width:1240px}
+.fr .cal{position:relative;margin-top:6px}
+.fr .cal.is-switch .grid7{visibility:hidden}
+.fr .wk,.fr .grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fr .wk div{text-align:center;font-weight:700;font-size:14px;padding:6px 0;color:#3D3830}
+.fr .wk .sun,.fr .mc.sun .dn{color:#B23A2E}.fr .wk .sat,.fr .mc.sat .dn{color:#2F5E9E}
+.fr .mc{min-height:118px;background:#fff;border:1px solid #D8D0C0;border-radius:10px;padding:6px 8px;text-align:left;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.fr .mc:hover{border-color:var(--ink)}
+.fr .mc.empty{background:transparent;border:none;cursor:default}
+.fr .mc.today{border:2.5px solid var(--ink)}
+.fr .mc .mh{display:flex;justify-content:space-between;align-items:center}
+.fr .mc .dn{font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:18px}
+.fr .mc .cnt{font-size:11px;font-weight:700;background:#1C1B19;color:#fff;border-radius:999px;padding:1px 7px}
+.fr .mc .pt{font-size:11px;color:#7A5A1E;font-weight:700}
+.fr .mc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.fr .mc li{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr .mc li b{display:inline-block;min-width:44px;font-weight:700}
+.fr .mc li .rm{color:#5E574C;margin-right:4px}
+.fr .mc li.ov{color:var(--red)}
 .fr .msg{background:#FFF8E6;border:1.5px solid #E2C26A;border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px;line-height:1.7}
 .fr .msg.ok{background:#EEF6EF;border-color:#7FB08A}
 .modal{position:fixed;inset:0;background:rgba(20,19,17,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -330,6 +360,7 @@ const api = DEMO ? demoApi() : {
     const j = await r.json(); if (j && j.slots) j.slots.forEach(x => x.end = endOf(x.slot)); return j;
   },
   async auth(k) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({ a: 'auth', k }).toString()); return r.json(); },
+  async month(ym, k) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({ a: 'month', ym, k }).toString(), { cache: 'no-store' }); return r.json(); },
   async post(body) {
     const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
     return r.json();
@@ -346,13 +377,27 @@ function demoApi() {
   const NOW = dn[0] * 60 + (dn[1] || 0);  // デモの現在時刻（?demoNow=15:20 で変えられる）
   const db = {}; db[today] = { cells: { '15:00': { room: '', name: '山田 太郎', src: 'tripla', resNo: 'TA0001' }, '17:00': { room: '201', name: '佐藤', src: 'tablet' }, '20:00': { room: '', name: '【要取消】山田 太郎', src: 'tripla', resNo: 'TA0001' }, '7:00': { room: '305', name: '田中', src: 'phone' } }, pattern: '通常' };
   const PIN = '0000';
+  [[3, '18:00', '205', '鈴木'], [3, '6:00', '102', '高橋'], [5, '21:00', '301', '伊藤'], [8, '16:00', '', 'ワタナベ', 'tripla'], [8, '22:00', '203', '中村'], [-4, '20:00', '101', '小林']].forEach(([n, slot, room, name, src]) => {
+    const k = addDays(today, n); db[k] = db[k] || { cells: {}, pattern: '通常' }; db[k].cells[slot] = { room, name, src: src || 'tablet' };
+  });
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const defOf = slot => EVE.indexOf(slot) !== -1 ? { slot, day: 0 } : MORN.indexOf(slot) !== -1 ? { slot, day: 1 } : null;
   const abs = d => toMin(d.slot) + d.day * 1440;
   const rowOf = key => (db[key] = db[key] || { cells: {}, pattern: '通常' });
   const inPat = (d, row) => d.day === 0 || PATS[row.pattern].indexOf(d.slot) !== -1;
-  const wait = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(x))), 250));
+  const wait = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(x))), +(q.get('demoDelay') || 250)));  // ?demoDelay=3000 で通信の遅さを再現
   return {
+    async month(ym, k) {
+      if (k !== PIN) return wait({ ok: false, error: 'auth' });
+      const days = {};
+      Object.keys(db).filter(key => key.slice(0, 7) === ym).forEach(key => {
+        const row = db[key];
+        const items = Object.keys(row.cells).map(slot => { const c = row.cells[slot], def = defOf(slot), over = c.name.indexOf('【要取消】') === 0;
+          return { slot, day: def.day, room: c.room, name: over ? c.name.slice(5) : c.name, src: c.src, over }; });
+        if (items.length || row.pattern !== '通常') days[key] = { items, pattern: row.pattern };
+      });
+      return wait({ ok: true, ym, today, days });
+    },
     async status(d, k, tk) {
       const staff = k === PIN; const key = staff && d ? d : today; const row = rowOf(key);
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
@@ -754,13 +799,14 @@ function drawQr() {
 /* ============================================================
  * フロント
  * ============================================================ */
-const F = { pin: '', date: '', data: null, msg: '', msgOk: false, busy: false };
+const F = { pin: '', date: '', data: null, msg: '', msgOk: false, busy: false, cache: {}, seq: 0, loading: '', view: 'day', ym: '', month: null, mloading: false };
 function loadPin() { try { return localStorage.getItem('komoriyu_pin') || ''; } catch (e) { return ''; } }
 function savePin(p) { try { p ? localStorage.setItem('komoriyu_pin', p) : localStorage.removeItem('komoriyu_pin'); } catch (e) {} }
 
 async function frontInit() {
   F.pin = loadPin();
   if (F.pin) {
+    $('app').innerHTML = '<div class="fr"><div class="loadbox"><span class="spin"></span>読み込み中…</div></div>';
     try { const r = await api.auth(F.pin); if (r && r.ok) return frontLoad(); } catch (e) {}
     F.pin = '';
   }
@@ -784,19 +830,94 @@ function renderLogin(err) {
   $('pin').focus();
 }
 
-async function frontLoad() {
+/* 読み込み。opt.silent＝30秒ごとの自動更新（表示を変えない）、opt.fresh＝予約を書き換えた後（先読みを捨てる）
+   ・先読み済みの日はすぐ表示し、裏で最新に更新する（その間は操作ボタンを押せない）
+   ・先読みがない日は「読み込み中」を出す */
+async function frontLoad(opt = {}) {
+  const want = F.date, seq = ++F.seq;
+  if (opt.fresh) F.cache = {};
+  if (!opt.silent) {
+    if (want && F.cache[want]) { F.data = F.cache[want]; F.loading = 'refresh'; }
+    else F.loading = F.data ? 'switch' : 'first';
+    renderFront();
+  }
   try {
-    const d = await api.status(F.date, F.pin);
-    if (d && d.ok && d.staff) { F.data = d; if (!F.date) F.date = d.date; }
-    else if (d && d.ok && !d.staff) { savePin(''); F.pin = ''; return renderLogin('PINが変更されました。入れ直してください。'); }
-    else F.msg = '読み込みに失敗しました。';
-  } catch (e) { F.msg = '読み込みに失敗しました。通信を確認してください。'; F.msgOk = false; }
+    const d = await api.status(want, F.pin);
+    if (seq !== F.seq) return;                       // もっと新しい読み込みが始まっていたら捨てる
+    if (d && d.ok && d.staff) { F.data = d; F.cache[d.date] = d; if (!F.date) F.date = d.date; }
+    else if (d && d.ok && !d.staff) { F.loading = ''; savePin(''); F.pin = ''; return renderLogin('PINが変更されました。入れ直してください。'); }
+    else { F.msg = '読み込みに失敗しました。'; F.msgOk = false; }
+  } catch (e) { if (seq !== F.seq) return; F.msg = '読み込みに失敗しました。通信を確認してください。'; F.msgOk = false; }
+  F.loading = '';
+  if (opt.silent && document.querySelector('.modal')) return;
   renderFront();
+  prefetchFront();
+}
+// 前日・翌日を先に読んでおく（押したときにすぐ出るように）
+function prefetchFront() {
+  if (!F.data) return;
+  [1, -1].forEach(n => {
+    const k = addDays(F.data.date, n);
+    if (F.cache[k]) return;
+    api.status(k, F.pin).then(d => { if (d && d.ok && d.staff && d.date === k) F.cache[k] = d; }).catch(() => {});
+  });
+}
+function goDate(k) { if (!k) return; F.view = 'day'; F.date = k; F.msg = ''; frontLoad(); }
+
+/* ---------- 月の一覧（カレンダー） ---------- */
+const addMonth = (ym, n) => { const [y, m] = ym.split('-').map(Number); const dt = new Date(y, m - 1 + n, 1); return `${dt.getFullYear()}-${('0' + (dt.getMonth() + 1)).slice(-2)}`; };
+async function openMonth(ym) {
+  F.view = 'month'; F.ym = ym; F.mloading = true; renderMonth();
+  const seq = ++F.seq;
+  try {
+    const r = await api.month(ym, F.pin);
+    if (seq !== F.seq) return;
+    if (r && r.ok) F.month = r;
+    else if (r && r.error === 'auth') { savePin(''); F.pin = ''; return renderLogin('PINが変更されました。入れ直してください。'); }
+    else F.month = { ym, days: {}, err: '読み込みに失敗しました。' };
+  } catch (e) { if (seq !== F.seq) return; F.month = { ym, days: {}, err: '読み込みに失敗しました。通信を確認してください。' }; }
+  F.mloading = false; renderMonth();
+}
+function renderMonth() {
+  const ym = F.ym, [y, m] = ym.split('-').map(Number);
+  const M = F.month && F.month.ym === ym ? F.month : null;
+  const today = (M && M.today) || (F.data && F.data.today) || '';
+  const first = new Date(y, m - 1, 1).getDay(), nd = new Date(y, m, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < first; i++) cells.push('<div class="mc empty"></div>');
+  for (let dd = 1; dd <= nd; dd++) {
+    const key = `${ym}-${('0' + dd).slice(-2)}`, wd = (first + dd - 1) % 7, info = M && M.days[key];
+    const item = x => `<li class="${x.over ? 'ov' : ''}"><b>${x.day === 1 ? '朝' : ''}${x.slot}</b>${x.room ? `<span class="rm">${esc(x.room)}</span>` : ''}${esc(x.over ? '【要取消】' + x.name : x.name)}</li>`;
+    const its = info ? info.items : [];
+    const eve = its.filter(x => x.day === 0), morn = its.filter(x => x.day === 1);
+    cells.push(`<button class="mc${key === today ? ' today' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}" data-day="${key}" aria-label="${esc(fmtDate(key, 'ja'))}を開く">
+      <div class="mh"><span class="dn">${dd}</span>${its.length ? `<span class="cnt">${its.length}件</span>` : ''}</div>
+      ${info && info.pattern !== '通常' ? `<div class="pt">朝：${esc(info.pattern)}</div>` : ''}
+      <ul>${eve.map(item).join('')}${morn.map(item).join('')}</ul></button>`);
+  }
+  $('app').innerHTML = `<div class="fr fr-month">
+    <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
+      <div class="nav"><button id="backDay" class="monthbtn">日ごとの表示に戻る</button><button id="pm">‹ 前月</button><button id="tm">今月</button><button id="nm">翌月 ›</button>
+        <span class="cur mincho">${y}年${m}月</span></div></header>
+    <div class="bar"><span>${F.mloading ? '<b class="loading-chip"><span class="spin"></span>読み込み中…</b>　' : ''}宿泊日ごとの予約です。「朝」は翌朝の枠です。日付を押すと、その日の表示を開きます。</span><span><button id="mreload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button></span></div>
+    ${M && M.err ? `<div class="msg">${esc(M.err)}</div>` : ''}
+    <div class="cal ${F.mloading && !M ? 'is-switch' : ''}">${F.mloading && !M ? `<div class="tbl-cover"><span class="spin"></span>${y}年${m}月を読み込み中…</div>` : ''}
+      <div class="wk">${[...WD].map((w, i) => `<div class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}</div>
+      <div class="grid7">${cells.join('')}</div></div>
+  </div>`;
+  $('backDay').onclick = () => { F.view = 'day'; F.seq++; frontLoad(); };
+  $('pm').onclick = () => openMonth(addMonth(ym, -1));
+  $('nm').onclick = () => openMonth(addMonth(ym, 1));
+  $('tm').onclick = () => openMonth((today || ym).slice(0, 7));
+  $('mreload').onclick = () => openMonth(ym);
+  document.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { F.cache = {}; goDate(b.dataset.day); });
 }
 
 function renderFront() {
+  if (F.view === 'month') return renderMonth();
   const d = F.data;
-  if (!d) { $('app').innerHTML = `<div class="fr"><p>${esc(F.msg || '読み込み中…')}</p></div>`; return; }
+  if (!d) { $('app').innerHTML = `<div class="fr">${F.loading ? `<div class="loadbox"><span class="spin"></span>読み込み中…</div>` : `<p>${esc(F.msg)}</p>`}</div>`; return; }
+  const L = F.loading, shown = L === 'switch' ? F.date : d.date;
   const row = s => {
     const has = !!s.name;
     const tag = s.over ? '<span class="tag t-over">要取消</span>'
@@ -817,17 +938,18 @@ function renderFront() {
     + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}（現在：${esc(d.pattern)}）${patSel}`) + d.slots.filter(x => x.day === 1).map(row).join('');
   $('app').innerHTML = `<div class="fr">
     <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
-      <div class="nav"><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
-        <input type="date" id="dpick" value="${d.date}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(d.date, 'ja'))}</span></div></header>
+      <div class="nav"><button id="toMonth" class="monthbtn">月の一覧</button><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
+        <input type="date" id="dpick" value="${shown}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(shown, 'ja'))}</span></div></header>
     ${F.msg ? `<div class="msg ${F.msgOk ? 'ok' : ''}" role="status">${esc(F.msg).replace(/\n/g, '<br>')}</div>` : ''}
-    <div class="bar"><span>お客様の受付開始：${esc(d.openTime)}　現在 ${esc(d.now)}（30秒ごとに自動更新）</span><span><button id="reload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button>　<button id="logout" style="height:34px;border:none;background:none;color:#5E574C;text-decoration:underline;font-family:inherit">ログアウト</button></span></div>
-    <div class="tbl"><table><thead><tr><th>時間</th><th>状態</th><th>部屋</th><th>お名前</th><th>予約元</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="bar"><span>${L ? `<b class="loading-chip"><span class="spin"></span>${L === 'refresh' ? '最新の状態に更新中…' : '読み込み中…'}</b>　` : ''}お客様の受付開始：${esc(d.openTime)}　現在 ${esc(d.now)}（30秒ごとに自動更新）</span><span><button id="reload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button>　<button id="logout" style="height:34px;border:none;background:none;color:#5E574C;text-decoration:underline;font-family:inherit">ログアウト</button></span></div>
+    <div class="tbl ${L ? 'is-' + L : ''}">${L === 'switch' ? `<div class="tbl-cover"><span class="spin"></span>${esc(fmtDate(F.date, 'ja'))}を読み込み中…</div>` : ''}<table><thead><tr><th>時間</th><th>状態</th><th>部屋</th><th>お名前</th><th>予約元</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p style="font-size:13px;color:#5E574C;line-height:1.7;margin-top:14px">「公式HP」はtripla（公式ホームページ）からの事前予約です。公式HPの予約を取消・時間変更したときは、表示される案内に沿ってtripla側も確認してください。<br>管理表（スプレッドシート）を直接書き換えても、この画面に反映されます。</p>
   </div>`;
-  $('prev').onclick = () => { F.date = addDays(d.date, -1); F.msg = ''; frontLoad(); };
-  $('next').onclick = () => { F.date = addDays(d.date, 1); F.msg = ''; frontLoad(); };
-  $('tday').onclick = () => { F.date = d.today; F.msg = ''; frontLoad(); };
-  $('dpick').onchange = e => { if (e.target.value) { F.date = e.target.value; F.msg = ''; frontLoad(); } };
+  $('toMonth').onclick = () => openMonth(shown.slice(0, 7));
+  $('prev').onclick = () => goDate(addDays(shown, -1));
+  $('next').onclick = () => goDate(addDays(shown, 1));
+  $('tday').onclick = () => goDate(d.today);
+  $('dpick').onchange = e => goDate(e.target.value);
   $('reload').onclick = () => frontLoad();
   $('logout').onclick = () => { savePin(''); F.pin = ''; renderLogin(''); };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => frontAction(b.dataset.act, b.dataset.slot));
@@ -839,7 +961,7 @@ function renderFront() {
     if (r.ok) { F.msg = `${fmtDate(d.morningDate, 'ja')}の朝を「${pattern}」に切り替えました。`; F.msgOk = true; }
     else if (r.error === 'pattern_conflict') { F.msg = `「${pattern}」に切り替えると、予約が入っている枠（${(r.slots || []).join('、')}）が外れます。先にその予約を時間変更か取消してください。`; F.msgOk = false; }
     else { F.msg = FERR[r.error] || 'エラーが発生しました。'; F.msgOk = false; }
-    frontLoad();
+    frontLoad({ fresh: true });
   };
 }
 /* フロント画面の枠の名前（翌朝の枠は「翌朝 6:00」） */
@@ -878,7 +1000,7 @@ function frontAction(act, slot) {
         }
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
         F.msg = `${fName(s)}に${r.room}号室 ${r.name}様の予約を入れました。` + (isFuture ? '\ntriplaのこの枠の在庫を0にしてください。' : ''); F.msgOk = true;
-        frontLoad();
+        frontLoad({ fresh: true });
       }, '予約する');
   }
   if (act === 'cancel') {
@@ -888,7 +1010,7 @@ function frontAction(act, slot) {
         const r = await safePost({ a: 'cancel', d: d.date, slot, k: F.pin, expect: rawValue(s) });
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
         F.msg = `${fName(s)}の予約を取り消しました。` + (r.src === 'tripla' && r.future && s.day === 0 ? '\ntriplaのこの枠の在庫を1に戻してください。' : ''); F.msgOk = true;
-        frontLoad();
+        frontLoad({ fresh: true });
       }, '取り消す');
   }
   if (act === 'move') {
@@ -904,7 +1026,7 @@ function frontAction(act, slot) {
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
         const toS = d.slots.find(x => x.slot === to);
         F.msg = `${fName(s)}の予約を${fName(toS)}に変更しました。` + (r.src === 'tripla' && r.future && s.day === 0 ? `\ntriplaの在庫を直してください（元の枠は1${toS.day === 0 ? '、新しい枠は0' : ''}）。` : ''); F.msgOk = true;
-        frontLoad();
+        frontLoad({ fresh: true });
       }, '変更する');
   }
 }
@@ -918,7 +1040,7 @@ document.body.className = MODE;
 if (DEMO) { const b = document.createElement('div'); b.className = 'demo'; b.textContent = 'デモ表示（予約は保存されません）'; document.body.appendChild(b); }
 if (MODE === 'front') {
   frontInit();
-  setInterval(() => { if (F.pin && !document.querySelector('.modal')) frontLoad(); }, CONFIG.POLL_MS);
+  setInterval(() => { if (F.pin && F.view === 'day' && !F.loading && !document.querySelector('.modal')) frontLoad({ silent: true }); }, CONFIG.POLL_MS);
 } else {
   renderGuest(); loadGuest();
   setInterval(() => { if (G.step === 'list' || G.step === 'done') loadGuest(); }, CONFIG.POLL_MS);
