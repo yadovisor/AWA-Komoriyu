@@ -52,9 +52,13 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .tb .body{flex:1;display:flex;min-height:0}
 .tb .left{flex:1;padding:24px 28px 24px 40px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .tb h2{margin:0;font-size:24px;font-weight:500;letter-spacing:.08em}
-.tb .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tb .slot{height:100px;padding:0 24px}
-.tb .slot .t{font-size:34px}.tb .slot .t i{font-size:18px;margin-left:8px}.tb .slot .s{font-size:20px}
+.tb .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tb .slot{height:94px;padding:0 18px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.tb .slot .t{font-size:36px;line-height:1}.tb .slot .t i{display:none}.tb .slot .s{font-size:18px}
+.sec{display:flex;align-items:baseline;gap:14px}
+.sec .m{font-size:15px;color:var(--mute)}
+.tb .sec{margin-top:4px}
+.ph .sec{margin:22px 0 0}.ph .sec h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.06em}
 .tb .note{margin:auto 0 0;font-size:15px;color:var(--mute);line-height:1.6}
 .tb aside{width:400px;flex-shrink:0;padding:24px 40px 24px 0;display:flex;flex-direction:column;gap:14px}
 .tb .panel{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -150,22 +154,25 @@ const CONFIG = {
 const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
-    table: '本日の予約表', free: '空き ›', freeShort: '空き', booked: '予約済み', past: '終了', notyet: '受付前', selected: '選択中',
+    free: '空き ›', freeShort: '空き', booked: '予約済み', past: '終了', notyet: '受付前', selected: '選択中',
     slotLabel: (s, e) => `${s}<i>から45分</i>`, slotText: (s, e) => `${s}から（45分）`,
+    secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
+    mornThis: '今朝 ', mornNext: '明日の朝 ', each45: '各45分',
     guide: 'ご希望の時間を\nタップしてください', guidePh: 'ご希望の時間をお選びください',
     room: 'お部屋番号', name: 'お名前（名字）', roomPh: '例：302', namePh: '例：竹屋',
     back: '戻る', confirm: '予約する', clear: '消去', del: '1文字消す',
-    done: 'ご予約を承りました', doneLine: (s, e, r, n) => `${s}から　${r}号室\n${n}様`,
+    done: 'ご予約を承りました', doneLine: (label, r, n) => `${label}から\n${r}号室　${n}様`,
     doneSub: 'お時間になりましたら\n直接お越しください。', home: '最初の画面に戻る',
     countdown: n => `${n}秒後に最初の画面に戻ります`,
     qrTitle: 'スマホでも予約できます', qrText: 'お部屋から空き状況の確認・ご予約ができます。',
-    note: '※ ご予約は1室1枠（45分）まで、本日分のみです。予約表にお名前は表示されません。',
+    note: '※ ご予約は今夜と明日の朝を合わせて、1室1枠（45分）までです。予約表にお名前は表示されません。',
     front: 'ご予約はスマホ、タブレット、またはフロントにて承ります。',
     notOpen: t => `ご予約の受付は\n${t}からです`, notOpenSub: 'それまでは、フロントにお申し付けください。',
     noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…',
     e: {
       taken: 'この時間は、ほかのお客様が先にご予約されました。別の時間をお選びください。',
-      room_dup: s => `このお部屋は、すでに${s}からご予約済みです。ご予約は1室1枠までです。`,
+      room_dup: s => `このお部屋は、すでに${s}からご予約済みです。ご予約は今夜と明日の朝を合わせて1室1枠までです。`,
+      closed: 'この時間は受付していません。',
       bad_room: 'お部屋番号をご確認ください。', bad_name: 'お名前（名字）を入力してください。',
       not_open: 'まだ受付時間前です。', past: 'この時間は受付を終了しました。',
       other: 'うまく送信できませんでした。もう一度お試しいただくか、フロントにお申し付けください。',
@@ -173,22 +180,25 @@ const T = {
   },
   en: {
     title: 'Private Bath Booking', sub: 'KOMORIYU', brand: 'AWA NISHIIZU', today: 'TODAY', todayEn: '',
-    table: "Today's schedule", free: 'Available ›', freeShort: 'Available', booked: 'Booked', past: 'Closed', notyet: 'Not yet', selected: 'Selected',
+    free: 'Available ›', freeShort: 'Available', booked: 'Booked', past: 'Closed', notyet: 'Not yet', selected: 'Selected',
     slotLabel: (s, e) => `${s}<i>– ${e}</i>`, slotText: (s, e) => `${s} – ${e}`,
+    secEve: (dt, isToday) => isToday ? `Tonight · ${dt}` : `Evening · ${dt}`, secMorn: (dt, isToday) => isToday ? `This morning · ${dt}` : `Tomorrow morning · ${dt}`,
+    mornThis: 'This morning ', mornNext: 'Tomorrow ', each45: '45 min each',
     guide: 'Tap a time\nto book', guidePh: 'Please choose a time',
     room: 'Room No.', name: 'Last name', roomPh: 'e.g. 302', namePh: 'e.g. Smith',
     back: 'Back', confirm: 'Book', clear: 'Clear', del: 'Delete',
-    done: 'Your booking is confirmed', doneLine: (s, e, r, n) => `${s} – ${e}　Room ${r}\n${n}`,
+    done: 'Your booking is confirmed', doneLine: (label, r, n) => `${label}\nRoom ${r}　${n}`,
     doneSub: 'Please come directly\nat your booked time.', home: 'Back to start',
     countdown: n => `Returning to start in ${n} sec.`,
     qrTitle: 'Book on your phone', qrText: 'Check availability and book from your room.',
-    note: '* One 45-minute slot per room, for today only. Guest names are not shown.',
+    note: '* One 45-minute slot per room (tonight or tomorrow morning). Guest names are not shown.',
     front: 'You can book on your phone, on this tablet, or at the front desk.',
     notOpen: t => `Booking opens\nat ${t}`, notOpenSub: 'Until then, please ask at the front desk.',
     noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…',
     e: {
       taken: 'Sorry, this time was just booked by another guest. Please choose another time.',
-      room_dup: s => `Your room already has a booking at ${s}. One slot per room.`,
+      room_dup: s => `Your room already has a booking (${s}). One slot per room, tonight or tomorrow morning.`,
+      closed: 'This time is not available.',
       bad_room: 'Please check your room number.', bad_name: 'Please enter your last name.',
       not_open: 'Booking has not opened yet.', past: 'This time is no longer available.',
       other: 'Something went wrong. Please try again or ask at the front desk.',
@@ -204,7 +214,7 @@ const MODE = q.get('m') === 'tablet' ? 'tablet' : q.get('m') === 'front' ? 'fron
 const DEMO = !CONFIG.API_URL || q.get('demo') === '1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const endOf = s => { const [h, m] = s.split(':').map(Number); const t = h * 60 + m + CONFIG.SLOT_MINUTES; return `${('0' + Math.floor(t / 60)).slice(-2)}:${('0' + t % 60).slice(-2)}`; };
+const endOf = s => { const [h, m] = s.split(':').map(Number); const t = h * 60 + m + CONFIG.SLOT_MINUTES; return `${Math.floor(t / 60)}:${('0' + t % 60).slice(-2)}`; };
 const fmtDate = (key, lang) => { const [y, m, d] = key.split('-').map(Number); const dt = new Date(y, m - 1, d); return lang === 'en' ? `${WD_EN[dt.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d}` : `${m}月${d}日（${WD[dt.getDay()]}）`; };
 const addDays = (key, n) => { const [y, m, d] = key.split('-').map(Number); const dt = new Date(y, m - 1, d + n); return `${dt.getFullYear()}-${('0' + (dt.getMonth() + 1)).slice(-2)}-${('0' + dt.getDate()).slice(-2)}`; };
 const half = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
@@ -223,42 +233,65 @@ const api = DEMO ? demoApi() : {
 };
 
 function demoApi() {
-  const SLOTS = ['15:00', '16:00', '17:00', '18:00', '20:00', '21:00', '22:00', '23:00'];
+  // デモでは「当日14:00」として動かす。夜8枠＋翌朝6枠、朝パターン（空欄＝通常）
+  const EVE = ['15:00', '16:00', '17:00', '18:00', '20:00', '21:00', '22:00', '23:00'];
+  const MORN = ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'];
+  const PATS = { '通常': ['6:00', '7:00', '8:00', '9:00'], '中稼働': ['5:00', '6:00', '7:00', '8:00', '9:00'], '高稼働': ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'] };
   const now = new Date(); const today = `${now.getFullYear()}-${('0' + (now.getMonth() + 1)).slice(-2)}-${('0' + now.getDate()).slice(-2)}`;
-  const NOW = '14:00'; // デモでは14:00として動かす
-  const db = {}; db[today] = { '15:00': { room: '', name: '山田 太郎', src: 'tripla', resNo: 'TA0001' }, '17:00': { room: '201', name: '佐藤', src: 'tablet' }, '20:00': { room: '', name: '【要取消】山田 太郎', src: 'tripla', resNo: 'TA0001' } };
+  const NOW = 14 * 60;
+  const db = {}; db[today] = { cells: { '15:00': { room: '', name: '山田 太郎', src: 'tripla', resNo: 'TA0001' }, '17:00': { room: '201', name: '佐藤', src: 'tablet' }, '20:00': { room: '', name: '【要取消】山田 太郎', src: 'tripla', resNo: 'TA0001' }, '7:00': { room: '305', name: '田中', src: 'phone' } }, pattern: '通常' };
   const PIN = '0000';
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const defOf = slot => EVE.indexOf(slot) !== -1 ? { slot, day: 0 } : MORN.indexOf(slot) !== -1 ? { slot, day: 1 } : null;
+  const abs = d => toMin(d.slot) + d.day * 1440;
+  const rowOf = key => (db[key] = db[key] || { cells: {}, pattern: '通常' });
+  const inPat = (d, row) => d.day === 0 || PATS[row.pattern].indexOf(d.slot) !== -1;
   const wait = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(x))), 250));
   return {
     async status(d, k) {
-      const staff = k === PIN; const key = staff && d ? d : today; const day = db[key] || {};
-      return wait({ ok: true, date: key, today, now: NOW, open: true, openTime: '12:10', staff, slots: SLOTS.map(s => {
-        const c = day[s];
-        const state = (key < today || (key === today && toMin(s) <= toMin(NOW))) ? 'past' : c ? 'booked' : 'free';
-        const o = { slot: s, end: endOf(s), state };
+      const staff = k === PIN; const key = staff && d ? d : today; const row = rowOf(key);
+      const nowA = key === today ? NOW : key < today ? 99999 : -1;
+      const slots = EVE.map(x => ({ slot: x, day: 0 })).concat(MORN.map(x => ({ slot: x, day: 1 }))).map(def => {
+        const c = row.cells[def.slot];
+        const state = !inPat(def, row) ? 'closed' : abs(def) <= nowA ? 'past' : c ? 'booked' : 'free';
+        const o = { slot: def.slot, day: def.day, end: endOf(def.slot), state };
         if (staff && c) { const over = c.name.indexOf('【要取消】') === 0; Object.assign(o, { room: c.room, name: over ? c.name.slice(5) : c.name, src: c.src, resNo: c.resNo || '', over }); }
         return o;
-      }) });
+      });
+      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: '14:00', open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed') });
     },
     async auth(k) { return wait({ ok: k === PIN }); },
     async post(b) {
-      const staff = b.k === PIN; const key = staff && b.d ? b.d : today; db[key] = db[key] || {}; const day = db[key];
+      const staff = b.k === PIN; const key = staff && b.d ? b.d : today; const row = rowOf(key); const cells = row.cells;
+      if (b.a === 'pattern') {
+        if (!staff) return wait({ ok: false, error: 'auth' });
+        const blocked = MORN.filter(x => PATS[b.pattern].indexOf(x) === -1 && cells[x]);
+        if (blocked.length) return wait({ ok: false, error: 'pattern_conflict', slots: blocked });
+        row.pattern = b.pattern; return wait({ ok: true, pattern: b.pattern });
+      }
+      const def = defOf(b.slot); if (!def) return wait({ ok: false, error: 'bad_slot' });
       if (b.a === 'book') {
         const room = half(b.room).replace(/\s/g, ''); const name = String(b.name || '').replace(/[\s　]+/g, '').replace(/様$/, '');
         if (!/^\d{1,4}$/.test(room)) return wait({ ok: false, error: 'bad_room' });
         if (!name) return wait({ ok: false, error: 'bad_name' });
-        if (!staff && toMin(b.slot) <= toMin(NOW)) return wait({ ok: false, error: 'past' });
-        if (day[b.slot]) return wait({ ok: false, error: 'taken' });
-        const dup = Object.keys(day).find(s => day[s].room === room);
-        if (dup && !(staff && b.force)) return wait({ ok: false, error: 'room_dup', slot: dup });
-        day[b.slot] = { room, name, src: staff ? 'front' : (b.src === 'tablet' ? 'tablet' : 'phone') };
-        return wait({ ok: true, date: key, slot: b.slot, end: endOf(b.slot), room, name });
+        if (!staff && key === today && abs(def) <= NOW) return wait({ ok: false, error: 'past' });
+        if (!inPat(def, row)) return wait({ ok: false, error: 'closed' });
+        if (cells[b.slot]) return wait({ ok: false, error: 'taken' });
+        const dup = Object.keys(cells).find(x => cells[x].room === room);
+        if (dup && !(staff && b.force)) return wait({ ok: false, error: 'room_dup', slot: dup, day: defOf(dup).day });
+        cells[b.slot] = { room, name, src: staff ? 'front' : (b.src === 'tablet' ? 'tablet' : 'phone') };
+        return wait({ ok: true, date: key, slot: b.slot, day: def.day, end: endOf(b.slot), room, name });
       }
       if (!staff) return wait({ ok: false, error: 'auth' });
-      const c = day[b.slot]; if (!c) return wait({ ok: false, error: 'not_found' });
-      if (b.a === 'cancel') { delete day[b.slot]; return wait({ ok: true, src: c.src, resNo: c.resNo || '', future: key > today }); }
-      if (b.a === 'move') { if (day[b.to]) return wait({ ok: false, error: 'taken' }); c.name = c.name.replace(/^【要取消】/, ''); day[b.to] = c; delete day[b.slot]; return wait({ ok: true, src: c.src, resNo: c.resNo || '', future: key > today }); }
+      const c = cells[b.slot]; if (!c) return wait({ ok: false, error: 'not_found' });
+      if (b.a === 'cancel') { delete cells[b.slot]; return wait({ ok: true, src: c.src, resNo: c.resNo || '', future: key > today }); }
+      if (b.a === 'move') {
+        const to = defOf(b.to); if (!to) return wait({ ok: false, error: 'bad_slot' });
+        if (!inPat(to, row)) return wait({ ok: false, error: 'closed' });
+        if (cells[b.to]) return wait({ ok: false, error: 'taken' });
+        c.name = c.name.replace(/^【要取消】/, ''); cells[b.to] = c; delete cells[b.slot];
+        return wait({ ok: true, src: c.src, resNo: c.resNo || '', future: key > today });
+      }
       return wait({ ok: false, error: 'bad_request' });
     },
   };
@@ -276,9 +309,25 @@ async function loadGuest() {
   renderGuest();
 }
 
-function guestSlots() {
-  if (!G.data) return [];
-  return G.data.slots.map(s => {
+/* 枠の名前（翌朝の枠は「明日の朝 6:00」） */
+function mornPrefix(day) { const d = G.data, t = tt(); return day === 1 ? (d && d.morningDate === d.calToday ? t.mornThis : t.mornNext) : ''; }
+function slotName(s) { return mornPrefix(s.day) + tt().slotText(s.slot, s.end); }
+function shortName(s) { return mornPrefix(s.day) + (G.lang === 'ja' ? s.slot : `${s.slot} – ${s.end}`); }
+function secTitle(day) {
+  const d = G.data, t = tt();
+  return day === 0 ? t.secEve(fmtDate(d.date, G.lang), d.date === d.calToday) : t.secMorn(fmtDate(d.morningDate, G.lang), d.morningDate === d.calToday);
+}
+/* 夜と翌朝に分けて並べる（すべて終了した側は表示しない） */
+function guestSections() {
+  if (!G.data) return '';
+  const t = tt();
+  const all = [0, 1].map(day => ({ day, list: G.data.slots.filter(s => s.day === day) })).filter(g => g.list.length);
+  const live = all.filter(g => g.list.some(s => s.state !== 'past'));
+  return (live.length ? live : all).map(g => `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
+    <div class="${MODE === 'tablet' ? 'grid' : 'list'}">${guestSlotBtns(g.list)}</div>`).join('');
+}
+function guestSlotBtns(list) {
+  return list.map(s => {
     const t = tt();
     const isSel = G.sel === s.slot && G.view === 'form';
     let cls = 'slot', label = t.free, disabled = false;
@@ -286,7 +335,7 @@ function guestSlots() {
     else if (s.state === 'booked') { cls += ' off'; label = t.booked; disabled = true; }
     else if (s.state === 'past') { cls += ' off'; label = t.past; disabled = true; }
     else if (s.state === 'notyet') { cls += ' off'; label = t.notyet; disabled = true; }
-    return `<button class="${cls}" data-slot="${s.slot}" ${disabled ? 'disabled' : ''} aria-label="${esc(t.slotText(s.slot, s.end))} ${esc(label)}"><span class="t">${t.slotLabel(s.slot, s.end)}</span><span class="s">${esc(label)}</span></button>`;
+    return `<button class="${cls}" data-slot="${s.slot}" ${disabled ? 'disabled' : ''} aria-label="${esc(slotName(s))} ${esc(label)}"><span class="t">${t.slotLabel(s.slot, s.end)}</span><span class="s">${esc(label)}</span></button>`;
   }).join('');
 }
 
@@ -297,7 +346,7 @@ function guestPanel() {
     return `<div class="center" style="flex:1;gap:14px">
       <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#8A6A35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
       <div class="big mincho">${esc(t.done)}</div>
-      <div class="pre" style="font-size:20px;line-height:1.7;font-weight:500">${esc(t.doneLine(G.done.slot, G.done.end, G.done.room, G.done.name))}</div>
+      <div class="pre" style="font-size:20px;line-height:1.7;font-weight:500">${esc(t.doneLine(shortName(G.done), G.done.room, G.done.name))}</div>
       <div class="sub pre">${esc(t.doneSub)}</div>
       <button class="btn-sub" id="btnHome" style="height:54px;padding:0 26px;font-size:17px;width:auto">${esc(t.home)}</button>
       ${MODE === 'tablet' ? `<div class="sub" id="countdown"></div>` : ''}
@@ -314,7 +363,7 @@ function guestPanel() {
         <div class="field"><label for="room">${esc(t.room)}</label>${roomBox}</div>
         <div class="field"><label for="name">${esc(t.name)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePh)}" value="${esc(G.name)}"></div>
       </div>`;
-    return `<div class="fh" style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;color:#4A443B">${esc(t.title.replace('　ご予約', ''))}</span><span class="tm mincho">${esc(t.slotText(s.slot, s.end))}</span></div>
+    return `<div class="fh" style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;color:#4A443B">${esc(t.title.replace('　ご予約', ''))}</span><span class="tm mincho">${esc(slotName(s))}</span></div>
       ${fields}${keys}
       <div class="err" id="err" role="alert">${esc(G.err)}</div>
       <div class="acts" style="display:flex;gap:8px;${MODE === 'tablet' ? 'margin-top:auto' : 'flex-direction:column-reverse'}">
@@ -337,14 +386,14 @@ function renderGuest() {
   const t = tt();
   document.documentElement.lang = G.lang;
   const keepFocus = document.activeElement && document.activeElement.id === 'name';
-  const dateTxt = G.data ? fmtDate(G.data.date, G.lang) : '';
+  const dateTxt = G.data ? fmtDate(G.data.calToday || G.data.date, G.lang) : '';
   const langBtn = `<button class="lang" id="btnLang"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>${esc(t.lang)}</button>`;
   if (MODE === 'tablet') {
     $('app').innerHTML = `<div id="stage"><div class="tb">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}<small>${esc(t.sub)}</small></h1></div>
         <div class="hr"><div class="today"><div class="l">${esc(t.today)}${t.todayEn ? ' ' + esc(t.todayEn) : ''}</div><div class="d mincho">${esc(dateTxt)}</div></div>${langBtn}</div></header>
       <div class="body">
-        <section class="left"><h2 class="mincho">${esc(t.table)}</h2><div class="grid">${guestSlots()}</div>
+        <section class="left">${guestSections()}
           <p class="note">${esc(t.note)}<br>${esc(t.front)}</p></section>
         <aside><div class="panel">${guestPanel()}</div>
           <div class="qr"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div style="display:flex;flex-direction:column;gap:6px"><div class="qt mincho">${esc(t.qrTitle)}</div><div class="qd">${esc(t.qrText)}</div></div></div>
@@ -359,7 +408,7 @@ function renderGuest() {
       ${formOpen ? `<div class="panel">${guestPanel()}</div>` : `
         ${G.data && !G.data.open ? `<div class="info pre">${esc(t.notOpen(G.data.openTime).replace('\n', ''))}\n${esc(t.notOpenSub)}</div>` : ''}
         ${!G.data ? `<div class="info">${esc(G.loadErr ? t.e.other : t.loading)}</div>` : G.data.open && G.data.slots.some(s => s.state === 'free') ? `<div class="info">${esc(t.guidePh)}</div>` : G.data.open ? `<div class="info">${esc(t.noneLeft)}</div>` : ''}
-        <div class="list">${guestSlots()}</div>`}
+        ${guestSections()}`}
       <p class="note">${esc(t.note)}<br>${esc(t.front)}</p>
     </div>`;
   }
@@ -390,12 +439,12 @@ async function pickSlot(btn) {
   G.checking = true; touch();
   btn.disabled = true;
   const s = btn.querySelector('.s'); if (s) s.textContent = G.lang === 'en' ? 'Checking…' : '確認中…';
-  let fresh = null;
-  try { const d = await api.status(); if (d && d.ok) { G.data = d; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
+  let fresh = null, got = false;
+  try { const d = await api.status(); if (d && d.ok) { G.data = d; got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
   G.checking = false;
-  if (fresh && fresh.state !== 'free') {
+  if (got && (!fresh || fresh.state !== 'free')) {
     G.view = 'list'; G.sel = null; renderGuest();
-    showToast(fresh.state === 'booked' ? t.e.taken : fresh.state === 'notyet' ? t.e.not_open : t.e.past);
+    showToast(!fresh ? t.e.closed : fresh.state === 'booked' ? t.e.taken : fresh.state === 'notyet' ? t.e.not_open : t.e.past);
     return;
   }
   // 確認できなかった（通信エラー）ときも入力画面へ進む。予約時にGAS側でもう一度確かめる
@@ -424,8 +473,8 @@ async function submitGuest() {
     return;
   }
   const code = res && res.error;
-  G.err = code === 'room_dup' ? t.e.room_dup(res.slot) : (t.e[code] && typeof t.e[code] === 'string' ? t.e[code] : t.e.other);
-  if (code === 'taken' || code === 'past' || code === 'not_open') { G.view = 'list'; G.sel = null; await loadGuest(); showToast(G.err); return; }
+  G.err = code === 'room_dup' ? t.e.room_dup(shortName({ slot: res.slot, day: res.day, end: endOf(res.slot) })) : (t.e[code] && typeof t.e[code] === 'string' ? t.e[code] : t.e.other);
+  if (code === 'taken' || code === 'past' || code === 'not_open' || code === 'closed') { G.view = 'list'; G.sel = null; await loadGuest(); showToast(G.err); return; }
   updateForm();
 }
 
@@ -511,23 +560,28 @@ async function frontLoad() {
 function renderFront() {
   const d = F.data;
   if (!d) { $('app').innerHTML = `<div class="fr"><p>${esc(F.msg || '読み込み中…')}</p></div>`; return; }
-  const rows = d.slots.map(s => {
+  const row = s => {
     const has = !!s.name;
     const tag = s.over ? '<span class="tag t-over">要取消</span>'
+      : s.state === 'closed' && !has ? '<span class="tag t-past">パターン外</span>'
       : s.state === 'past' ? `<span class="tag t-past">${has ? '終了（予約あり）' : '終了'}</span>`
       : has ? '<span class="tag t-booked">予約あり</span>' : '<span class="tag t-free">空き</span>';
     const acts = has
       ? `<button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
-      : (s.state !== 'past' ? `<button class="primary" data-act="book" data-slot="${s.slot}">代理予約</button>` : '');
-    return `<tr class="${s.over ? 'over' : ''}"><td class="time">${s.slot}<span style="font-size:13px;font-weight:500;margin-left:6px;font-family:'Zen Kaku Gothic New'">–${s.end}</span></td>
+      : (s.state !== 'past' && s.state !== 'closed' ? `<button class="primary" data-act="book" data-slot="${s.slot}">代理予約</button>` : '');
+    return `<tr class="${s.over ? 'over' : ''}" style="${s.state === 'closed' && !has ? 'opacity:.55' : ''}"><td class="time">${s.slot}<span style="font-size:13px;font-weight:500;margin-left:6px;font-family:'Zen Kaku Gothic New'">–${s.end}</span></td>
       <td>${tag}</td><td>${esc(s.room || (has ? '—' : ''))}</td><td>${has ? esc(s.name) + ' 様' : ''}</td>
       <td>${has ? esc(SRC[s.src] || s.src) + (s.resNo ? `<div style="font-size:12px;color:#5E574C">${esc(s.resNo)}</div>` : '') : ''}</td>
       <td><div class="acts">${acts}</div></td></tr>`;
-  }).join('');
+  };
+  const secRow = html => `<tr><td colspan="6" style="background:#1C1B19;color:#F3EEE4;font-weight:700;font-size:16px;padding:10px 14px">${html}</td></tr>`;
+  const patSel = `<span style="float:right;font-weight:500;font-size:14px">朝のパターン：<select id="pat" style="height:34px;font-size:15px;border-radius:6px;margin:0 6px;font-family:inherit">${(d.patterns || []).map(x => `<option ${x === d.pattern ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><button id="patBtn" style="height:34px;padding:0 12px;border-radius:6px;border:1.5px solid #F3EEE4;background:transparent;color:#F3EEE4;font-weight:700;font-family:inherit">切り替える</button></span>`;
+  const rows = secRow(`${esc(fmtDate(d.date, 'ja'))}　夜`) + d.slots.filter(x => x.day === 0).map(row).join('')
+    + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}（現在：${esc(d.pattern)}）${patSel}`) + d.slots.filter(x => x.day === 1).map(row).join('');
   $('app').innerHTML = `<div class="fr">
     <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
       <div class="nav"><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
-        <input type="date" id="dpick" value="${d.date}" aria-label="日付を選ぶ"><span class="cur mincho">${esc(fmtDate(d.date, 'ja'))}</span></div></header>
+        <input type="date" id="dpick" value="${d.date}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(d.date, 'ja'))}</span></div></header>
     ${F.msg ? `<div class="msg ${F.msgOk ? 'ok' : ''}" role="status">${esc(F.msg).replace(/\n/g, '<br>')}</div>` : ''}
     <div class="bar"><span>お客様の受付開始：${esc(d.openTime)}　現在 ${esc(d.now)}（30秒ごとに自動更新）</span><span><button id="reload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button>　<button id="logout" style="height:34px;border:none;background:none;color:#5E574C;text-decoration:underline;font-family:inherit">ログアウト</button></span></div>
     <div class="tbl"><table><thead><tr><th>時間</th><th>状態</th><th>部屋</th><th>お名前</th><th>予約元</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -540,7 +594,19 @@ function renderFront() {
   $('reload').onclick = () => frontLoad();
   $('logout').onclick = () => { savePin(''); F.pin = ''; renderLogin(''); };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => frontAction(b.dataset.act, b.dataset.slot));
+  $('patBtn').onclick = async () => {
+    const pattern = $('pat').value;
+    if (pattern === d.pattern) return;
+    $('patBtn').disabled = true;
+    const r = await safePost({ a: 'pattern', d: d.date, pattern, k: F.pin });
+    if (r.ok) { F.msg = `${fmtDate(d.morningDate, 'ja')}の朝を「${pattern}」に切り替えました。`; F.msgOk = true; }
+    else if (r.error === 'pattern_conflict') { F.msg = `「${pattern}」に切り替えると、予約が入っている枠（${(r.slots || []).join('、')}）が外れます。先にその予約を時間変更か取消してください。`; F.msgOk = false; }
+    else { F.msg = FERR[r.error] || 'エラーが発生しました。'; F.msgOk = false; }
+    frontLoad();
+  };
 }
+/* フロント画面の枠の名前（翌朝の枠は「翌朝 6:00」） */
+function fName(s) { return (s.day === 1 ? '翌朝 ' : '') + `${s.slot}–${s.end}`; }
 
 function modal(html, onOk, okLabel) {
   const m = document.createElement('div'); m.className = 'modal';
@@ -555,13 +621,13 @@ function modal(html, onOk, okLabel) {
   const first = m.querySelector('input,select'); if (first) first.focus();
 }
 
-const FERR = { taken: 'その枠はすでに埋まっています。画面を更新して確認してください。', not_found: '予約が見つかりません。画面を更新してください。', changed: 'ほかの人が先に書き換えました。画面を更新してください。', bad_room: '部屋番号を確認してください（客室シートにない番号です）。', bad_name: 'お名前を入力してください。', auth: 'PINが無効です。ログインし直してください。', busy: '混み合っています。もう一度押してください。' };
+const FERR = { closed: 'その時間は、いまの朝のパターンでは受け付けていません。先にパターンを切り替えてください。', taken: 'その枠はすでに埋まっています。画面を更新して確認してください。', not_found: '予約が見つかりません。画面を更新してください。', changed: 'ほかの人が先に書き換えました。画面を更新してください。', bad_room: '部屋番号を確認してください（客室シートにない番号です）。', bad_name: 'お名前を入力してください。', auth: 'PINが無効です。ログインし直してください。', busy: '混み合っています。もう一度押してください。' };
 
 function frontAction(act, slot) {
   const d = F.data, s = d.slots.find(x => x.slot === slot);
-  const isFuture = d.date > d.today;
+  const isFuture = d.date > d.today && s.day === 0;  // tripla在庫の案内は、先の日付の夜の枠だけ
   if (act === 'book') {
-    modal(`<h3>代理予約　${fmtDate(d.date, 'ja')} ${slot}–${s.end}</h3>
+    modal(`<h3>代理予約　${fmtDate(d.date, 'ja')}の${fName(s)}</h3>
       <label>部屋番号<input id="mroom" inputmode="numeric" maxlength="4"></label>
       <label>お名前（名字）<input id="mname" maxlength="12"></label>
       ${isFuture ? '<div class="hint">先の日付の予約です。公式HPで同じ枠が売れないよう、予約後にtriplaのこの枠の在庫を0にしてください。</div>' : ''}`,
@@ -571,35 +637,36 @@ function frontAction(act, slot) {
         const r = await safePost(body);
         if (r.error === 'room_dup') {
           m.dataset.confirmed = '1';
-          return `この部屋はすでに${r.slot}から予約があります。それでも追加する場合は、もう一度「予約する」を押してください。`;
+          return `この部屋はすでに${r.day === 1 ? '翌朝' : ''}${r.slot}から予約があります（夜と翌朝を合わせて1室1枠）。それでも追加する場合は、もう一度「予約する」を押してください。`;
         }
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
-        F.msg = `${slot}に${r.room}号室 ${r.name}様の予約を入れました。` + (isFuture ? '\ntriplaのこの枠の在庫を0にしてください。' : ''); F.msgOk = true;
+        F.msg = `${fName(s)}に${r.room}号室 ${r.name}様の予約を入れました。` + (isFuture ? '\ntriplaのこの枠の在庫を0にしてください。' : ''); F.msgOk = true;
         frontLoad();
       }, '予約する');
   }
   if (act === 'cancel') {
-    modal(`<h3>予約の取消</h3><p style="margin:0;font-size:16px;line-height:1.7">${fmtDate(d.date, 'ja')} ${slot}–${s.end}<br>${esc(s.room ? s.room + '号室 ' : '')}${esc(s.name)} 様（${esc(SRC[s.src] || s.src)}）</p>
+    modal(`<h3>予約の取消</h3><p style="margin:0;font-size:16px;line-height:1.7">宿泊日 ${fmtDate(d.date, 'ja')}　${fName(s)}<br>${esc(s.room ? s.room + '号室 ' : '')}${esc(s.name)} 様（${esc(SRC[s.src] || s.src)}）</p>
       ${s.src === 'tripla' ? `<div class="hint">公式HPの予約です。${isFuture ? '取消後、triplaのこの枠の在庫を1に戻してください。' : ''}tripla上の予約にはオプションが残ったままになります。</div>` : ''}`,
       async () => {
         const r = await safePost({ a: 'cancel', d: d.date, slot, k: F.pin, expect: rawValue(s) });
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
-        F.msg = `${slot}の予約を取り消しました。` + (r.src === 'tripla' && r.future ? '\ntriplaのこの枠の在庫を1に戻してください。' : ''); F.msgOk = true;
+        F.msg = `${fName(s)}の予約を取り消しました。` + (r.src === 'tripla' && r.future && s.day === 0 ? '\ntriplaのこの枠の在庫を1に戻してください。' : ''); F.msgOk = true;
         frontLoad();
       }, '取り消す');
   }
   if (act === 'move') {
-    const free = d.slots.filter(x => !x.name && x.state !== 'past');
+    const free = d.slots.filter(x => !x.name && x.state !== 'past' && x.state !== 'closed');
     if (!free.length) { F.msg = '移せる空き枠がありません。'; F.msgOk = false; return renderFront(); }
-    modal(`<h3>時間の変更</h3><p style="margin:0;font-size:16px;line-height:1.7">${esc(s.room ? s.room + '号室 ' : '')}${esc(s.name)} 様<br>${slot}–${s.end} から</p>
-      <label>変更後の時間<select id="mto">${free.map(x => `<option value="${x.slot}">${x.slot}–${x.end}</option>`).join('')}</select></label>
+    modal(`<h3>時間の変更</h3><p style="margin:0;font-size:16px;line-height:1.7">${esc(s.room ? s.room + '号室 ' : '')}${esc(s.name)} 様<br>${fName(s)} から</p>
+      <label>変更後の時間<select id="mto">${free.map(x => `<option value="${x.slot}">${fName(x)}</option>`).join('')}</select></label>
       ${s.over ? '<div class="hint">【要取消】の枠を空き枠へ移すと、通常の予約として扱います（1室で2枠のご利用になります）。</div>' : ''}
       ${s.src === 'tripla' && isFuture ? '<div class="hint">公式HPの予約です。変更後、triplaの在庫を「元の枠は1、新しい枠は0」に直してください。</div>' : ''}`,
       async m => {
         const to = m.querySelector('#mto').value;
         const r = await safePost({ a: 'move', d: d.date, slot, to, k: F.pin, expect: rawValue(s) });
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
-        F.msg = `${slot}の予約を${to}に変更しました。` + (r.src === 'tripla' && r.future ? `\ntriplaの在庫を「${slot}は1、${to}は0」に直してください。` : ''); F.msgOk = true;
+        const toS = d.slots.find(x => x.slot === to);
+        F.msg = `${fName(s)}の予約を${fName(toS)}に変更しました。` + (r.src === 'tripla' && r.future && s.day === 0 ? `\ntriplaの在庫を直してください（元の枠は1${toS.day === 0 ? '、新しい枠は0' : ''}）。` : ''); F.msgOk = true;
         frontLoad();
       }, '変更する');
   }
