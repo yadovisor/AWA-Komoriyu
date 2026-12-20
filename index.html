@@ -202,14 +202,23 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .tb .grid.morning .card{padding:10px 14px}
 .tb .grid.morning .bk{flex-wrap:wrap;row-gap:0}
 .tb .card .tm{white-space:nowrap}
-.tb .grid.morning .tm i{font-size:14px;margin-left:6px}
 .ph .card .pill{text-align:center}
 /* 予約表のすぐ下：困ったときの案内（目立たせる）と、小さめのスマホ予約の案内 */
-.tb .bottom{margin-top:10px;display:flex;align-items:center;gap:20px;padding:10px 0 14px}
+.tb .bottom{margin-top:8px;display:flex;align-items:center;gap:20px;padding:4px 0 6px}
 .tb .helpbig{flex:1;display:flex;align-items:center;gap:12px;background:#3A2F1E;border:2px solid var(--gold);color:#F3E3C3;border-radius:14px;padding:12px 18px;font-size:22px;font-weight:700}
 .tb .helpbig small{display:block;font-size:14px;font-weight:500;color:#CFC7B8;margin-top:2px}
 .tb .mini{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;line-height:1.5}
-.tb .mini .qrbox{width:84px;height:84px;background:#fff;border-radius:6px;display:grid;place-items:center;padding:4px}
+.tb .mini .qrbox{width:96px;height:96px;background:#fff;border:0;border-radius:8px;display:grid;place-items:center;padding:8px;overflow:hidden;flex-shrink:0}
+.tb .mini .qrbox img,.tb .mini .qrbox canvas{width:80px!important;height:80px!important;display:block}
+.tb .mini{font-size:15px;color:#CFC7B8;line-height:1.45}
+/* 予約できる枠は白い枠線、時間の長さ（から45分）をはっきり見せる */
+.tb .card.free{border-color:#F4EFE6}
+.tb .card.live{border-color:#FFFFFF}
+.card .tm i{font-size:20px;font-weight:700;color:#F4EFE6;margin-left:10px;letter-spacing:.02em}
+.tb .grid.morning .tm i{font-size:17px}
+.card.booked .tm i,.card.ended .tm i{color:#857E72;font-weight:500}
+.card.clean .tm i{color:#A39B8C}
+.ph .card .tm i{font-size:16px}
 </style>
 </head>
 <body>
@@ -247,8 +256,8 @@ const T = {
     doneShown: '予約表にお名前が表示されます。', donePhone: 'この画面を写真に撮っておくと安心です。',
     home: '最初の画面に戻る', countdown: n => `${n}秒後に最初の画面に戻ります`,
     help: 'わからないときは、フロントへお声がけください',
-    note: '※ ご予約は今夜と明日の朝を合わせて、1室1枠（45分）までです。',
-    qrTitle: 'スマホでも\n予約できます',
+    note: '※ ご予約は1室1回（45分）までです。今夜か明日の朝のどちらかをお選びください。',
+    qrTitle: 'スマホから\n空き確認・\n予約できます',
     phoneSub: '空き状況の確認も、ご予約も\nお部屋からできます', phoneCta: 'カメラで読み取ってください',
     cleanFrom: 'から60分', cleanText: '清掃のため利用できません',
     notOpen: t => `ご予約の受付は ${t} からです。それまではフロントにお申し付けください。`,
@@ -280,8 +289,8 @@ const T = {
     doneShown: 'Your name will be shown on the schedule.', donePhone: 'Taking a screenshot of this page may help.',
     home: 'Back to start', countdown: n => `Returning to start in ${n} sec.`,
     help: 'Need help? Please ask at the front desk.',
-    note: '* One 45-minute slot per room (tonight or tomorrow morning).',
-    qrTitle: 'Book on\nyour phone',
+    note: '* One 45-minute slot per room. Please choose either tonight or tomorrow morning.',
+    qrTitle: 'On your phone:\ncheck & book',
     phoneSub: 'Check availability and book\nfrom your room', phoneCta: 'Scan with your phone camera',
     cleanFrom: '60 min', cleanText: 'Closed for cleaning',
     notOpen: t => `Booking opens at ${t}. Until then, please ask at the front desk.`,
@@ -722,7 +731,7 @@ function drawQr() {
   const url = location.origin + location.pathname + (DEMO && CONFIG.API_URL ? '?demo=1' : '');
   if (typeof QRCode === 'undefined') { box.textContent = 'QR'; return; }
   box.innerHTML = '';
-  new QRCode(box, { text: url, width: 76, height: 76, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  new QRCode(box, { text: url, width: 80, height: 80, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
 }
 /* ============================================================
  * フロント
