@@ -116,7 +116,10 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .kana{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%}
 .kana button{height:52px;font-size:27px;font-weight:500}
 .kana .blank{visibility:hidden}
-.kbar{display:flex;gap:8px;width:100%;justify-content:center}
+.kbar{display:flex;gap:44px;width:100%;justify-content:center;align-items:center}
+.kbar .kgrp{display:flex;gap:8px}
+.kbar .mk{font-size:34px;font-weight:700;min-width:84px;padding:0 10px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.kbar .mk[data-mark="small"]{font-size:24px}
 .kbar button{height:52px;padding:0 18px;font-size:19px}
 .kbar .tog.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ferr{color:var(--red);font-weight:700;font-size:21px;min-height:28px;text-align:center;line-height:1.4}
@@ -248,8 +251,8 @@ const T = {
     slotText: (s, e) => `${s}から（45分）`, slotShort: (s, e) => `${s}から`,
     steps: ['お部屋番号', 'お名前', '確認'],
     qRoom: 'お部屋番号を押してください', qName: 'お名前（名字）を押してください', qNamePhone: 'お名前（名字）',
-    roomPh: '例：302', namePh: '例：たけや', clear: '消す', clearAll: '全部消す', del: '1文字消す',
-    kana: 'あいう', abc: 'ABC', daku: '゛ てんてん', handaku: '゜ まる', small: '小さい字',
+    roomPh: '例：302', namePh: '', namePhPhone: '名字をご入力ください', clear: '消す', del: '1文字消す',
+    kana: 'あいう', abc: 'ABC', daku: '゛', handaku: '゜', small: '小',
     back: '戻る', next: '次へ', redo: 'やり直す', yes: 'はい、予約する',
     qConfirm: 'この内容で予約しますか？', room: n => `${n}号室`,
     done: 'ご予約を承りました', doneSub: 'お時間になりましたら、直接お越しください。',
@@ -281,7 +284,7 @@ const T = {
     slotText: (s, e) => `${s} – ${e}`, slotShort: (s, e) => `${s} – ${e}`,
     steps: ['Room', 'Name', 'Confirm'],
     qRoom: 'Enter your room number', qName: 'Enter your last name', qNamePhone: 'Last name',
-    roomPh: 'e.g. 302', namePh: 'e.g. SMITH', clear: 'Clear', clearAll: 'Clear all', del: 'Delete',
+    roomPh: 'e.g. 302', namePh: '', namePhPhone: 'Your last name', clear: 'Clear', del: 'Delete',
     kana: 'あいう', abc: 'ABC', daku: '゛', handaku: '゜', small: '小',
     back: 'Back', next: 'Next', redo: 'Change', yes: 'Yes, book it',
     qConfirm: 'Book with these details?', room: n => `Room ${n}`,
@@ -361,7 +364,7 @@ function demoApi() {
         else if (MODE === 'tablet' && c && state === 'booked') o.who = c.name.replace(/^【要取消】/, '').split(/[ 　]/)[0];
         return o;
       });
-      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: `${Math.floor(NOW / 60)}:${('0' + NOW % 60).slice(-2)}`, open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed') });
+      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: `${Math.floor(NOW / 60)}:${('0' + NOW % 60).slice(-2)}`, open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed'), rooms: DEMO_ROOMS });
     },
     async auth(k) { return wait({ ok: k === PIN }); },
     async post(b) {
@@ -440,6 +443,10 @@ const ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stro
 const ICON_STAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>';
 const ICON_BELL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/></svg>';
 
+// 「゛」「゜」は文字だとフォントによって左上に寄るため、図形で中央に描く
+const MARK_DAKU = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M9 6 L13 17 M18 4 L22 15" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+const MARK_HANDAKU = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>';
+const DEMO_ROOMS = ['101','102','103','201','202','203','205','301','302','303'];
 function cardHtml(s, mine, compact) {
   const t = tt(), tm = `<span class="tm">${s.slot}<i>${esc(G.lang === 'ja' ? t.from45 : '– ' + s.end)}</i></span>`;
   if (s.state === 'past') return `<div class="card ended" role="img" aria-label="${esc(slotName(s))} ${esc(t.ended)}">${tm}<span class="en">${esc(t.ended)}</span></div>`;
@@ -511,9 +518,9 @@ function keyboardHtml() {
 function kbarHtml() {
   const t = tt();
   return `<div class="kbar">
-    <button class="tog ${G.kb === 'kana' ? 'on' : ''}" data-kb="kana">${t.kana}</button><button class="tog ${G.kb === 'abc' ? 'on' : ''}" data-kb="abc">${t.abc}</button>
-    ${G.kb === 'kana' ? `<button data-mark="daku" aria-label="濁点">${t.daku}</button><button data-mark="handaku" aria-label="半濁点">${t.handaku}</button><button data-mark="small" aria-label="小さい文字">${t.small}</button>` : ''}
-    <button data-ch="DEL">${esc(t.del)}</button><button data-ch="CLR">${esc(t.clearAll)}</button></div>`;
+    <span class="kgrp"><button class="tog ${G.kb === 'kana' ? 'on' : ''}" data-kb="kana">${t.kana}</button><button class="tog ${G.kb === 'abc' ? 'on' : ''}" data-kb="abc">${t.abc}</button></span>
+    ${G.kb === 'kana' ? `<span class="kgrp"><button class="mk" data-mark="daku" aria-label="濁点をつける">${MARK_DAKU}</button><button class="mk" data-mark="handaku" aria-label="半濁点をつける">${MARK_HANDAKU}</button><button class="mk" data-mark="small" aria-label="小さい文字にする">${esc(t.small)}</button></span>` : ''}
+    <span class="kgrp"><button data-ch="DEL">${esc(t.del)}</button></span></div>`;
 }
 
 /* ---------- 入力の流れ ---------- */
@@ -562,7 +569,7 @@ function flowHtml() {
   if (G.step === 'form') {  // スマホ
     return `${flowHead()}
       <div class="field"><label for="room">${esc(t.qRoom)}</label><input class="box" id="room" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t.roomPh)}" value="${esc(G.room)}" style="letter-spacing:.2em"></div>
-      <div class="field"><label for="name">${esc(t.qNamePhone)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePh)}" value="${esc(G.name)}"></div>
+      <div class="field"><label for="name">${esc(t.qNamePhone)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePhPhone)}" value="${esc(G.name)}"></div>
       <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
       <div class="acts"><button class="back" id="btnBack">${esc(t.back)}</button><button class="next" id="btnNext" ${G.room && nameValue() ? '' : 'disabled'}>${esc(t.next)}</button></div>`;
   }
@@ -622,6 +629,17 @@ function bindGuest() {
     const k = b.dataset.key;
     if (k === 'C') G.room = ''; else if (k === '←') G.room = G.room.slice(0, -1); else if (G.room.length < 4) G.room += k;
     setErr(''); refreshDisp(G.room, t.roomPh); $('btnNext').disabled = !G.room; touch();
+    // 部屋番号の一覧があれば：一致した時点で自動的に名前入力へ、ありえない番号ならその場で知らせる
+    const list = (G.data && G.data.rooms) || [];
+    clearTimeout(G.autoNext);
+    if (list.length) $('btnNext').disabled = list.indexOf(G.room) === -1;   // 一覧にない番号では次へ進めない
+    if (list.length && G.room && !/[C←]/.test(k)) {
+      const longer = list.some(r => r !== G.room && r.startsWith(G.room));
+      if (list.indexOf(G.room) !== -1 && !longer) {
+        $('btnNext').disabled = true;
+        G.autoNext = setTimeout(() => { if (G.step === 'room') { G.step = 'name'; if (!G.name) G.kb = G.lang === 'en' ? 'abc' : 'kana'; renderGuest(); } }, 450);
+      } else if (!list.some(r => r.startsWith(G.room))) setErr(t.e.bad_room);
+    }
   });
   // 名字（タブレット）
   document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
