@@ -116,6 +116,10 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .kana{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%}
 .kana button{height:52px;font-size:27px;font-weight:500}
 .kana .blank{visibility:hidden}
+/* 名前入力：押し間違いを減らすため、文字のボタンを縦に大きく（下の余白を詰める） */
+.tb .kana button{height:62px;font-size:29px}
+.tb .kbar button{height:58px}
+.tb .kana{gap:6px}
 .kbhint{font-size:22px;font-weight:700;color:#5E574C;white-space:nowrap}
 .idlenote{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:#F4EFE6;color:#1C1B19;border:3px solid var(--gold);border-radius:18px;padding:26px 40px;font-size:26px;font-weight:700;text-align:center;line-height:1.5;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:noteIn .25s ease-out;transition:opacity .4s}
 .idlenote small{display:block;font-size:16px;font-weight:500;color:#5E574C;margin-top:4px}
