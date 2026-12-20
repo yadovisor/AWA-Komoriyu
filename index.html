@@ -261,6 +261,7 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .tb .grid.morning .tm i{font-size:15px;margin-left:6px}
 .tb .grid.morning .tm{font-size:28px}
 .tb .grid{grid-auto-rows:1fr}
+.tb .grid.morning .card.live .pill{font-size:16px;letter-spacing:0;padding-left:4px;padding-right:4px}
 .tb .grid.morning .tm .sub{font-size:14px;margin-left:6px}
 .card.booked .tm i,.card.ended .tm i{color:#857E72;font-weight:500}
 .card.clean .tm i{color:#A39B8C}
@@ -286,7 +287,7 @@ const CONFIG = {
 const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
-    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '利用を開始する', bookShort: '予約する', startShort: '利用する', booked: '予約済み', mine: 'あなたのご予約',
+    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '今から利用を開始する', bookShort: '予約する', startShort: '今から利用する', booked: '予約済み', mine: 'あなたのご予約',
     liveText: e => `今すぐ（${e}まで）`, liveSub: e => `${e}まで`, doneSubLive: 'このままご利用いただけます。', doneLive: 'ご利用を受け付けました',
     waitPill: t => `${t}から受付`, who: n => `${n} 様`, ended: '受付終了',
     secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
@@ -968,6 +969,8 @@ function renderFront() {
       <div class="nav"><button id="toMonth" class="monthbtn">月の一覧</button><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
         <input type="date" id="dpick" value="${shown}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(shown, 'ja'))}</span></div></header>
     ${F.msg ? `<div class="msg ${F.msgOk ? 'ok' : ''}" role="status">${esc(F.msg).replace(/\n/g, '<br>')}</div>` : ''}
+    ${!('rooms' in d) ? '<div class="msg">GASが古いバージョンのままです。「デプロイを管理」から新しいバージョンでデプロイしてください（部屋番号を入れても自動で次へ進みません）。</div>'
+      : !d.rooms.length ? '<div class="msg">客室シートに部屋番号が入っていません。A2から下に部屋番号を入れると、タブレットで部屋番号を押したときに自動で次へ進むようになります。</div>' : ''}
     <div class="bar"><span>${L ? `<b class="loading-chip"><span class="spin"></span>${L === 'refresh' ? '最新の状態に更新中…' : '読み込み中…'}</b>　` : ''}お客様の受付開始：${esc(d.openTime)}　現在 ${esc(d.now)}（30秒ごとに自動更新）</span><span><button id="reload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button>　<button id="logout" style="height:34px;border:none;background:none;color:#5E574C;text-decoration:underline;font-family:inherit">ログアウト</button></span></div>
     ${L === 'switch' ? '' : patPanel}
     <div class="tbl ${L ? 'is-' + L : ''}">${L === 'switch' ? `<div class="tbl-cover"><span class="spin"></span>${esc(fmtDate(F.date, 'ja'))}を読み込み中…</div>` : ''}<table><thead><tr><th>時間</th><th>状態</th><th>部屋</th><th>お名前</th><th>予約元</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
