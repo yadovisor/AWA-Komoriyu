@@ -42,12 +42,41 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .tb .hr{display:flex;align-items:center;gap:26px}
 .tb .today{text-align:right}.tb .today .l{font-size:14px;color:var(--mute);letter-spacing:.15em}.tb .today .d{font-size:26px;font-weight:500}
 .tb .lang{height:62px;padding:0 28px;font-size:23px;border-width:2px}
-.tb main{flex:1;min-height:0;padding:16px 36px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tb main{flex:1;min-height:0;padding:14px 28px 16px 36px;display:flex;gap:24px;overflow:hidden}
+.tb .slots{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tb .card{padding:10px 16px;min-height:92px;gap:6px}
+.tb .card .tm{font-size:34px}
+.tb .card .pill{padding:7px 6px;font-size:18px}
+.tb .card .bk{font-size:18px}
+.tb .card .bk .who{margin-left:6px}
+.card.clean{background:#2A2824;border:3px solid #3A3732;color:#A39B8C}
+.card.ended{background:#1A1917;border:3px solid #2E2B27;color:#6E675C}
+.card.ended .tm{color:#5E584E}.card.ended .tm i{color:#5E584E}
+.card.ended .en{font-size:18px;font-weight:700;color:#8A8377}
+.tb .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tb .grid.morning .pill{font-size:16px}
+.tb .grid.morning .tm{font-size:30px}
+.tb .grid.morning .card{min-height:84px}
+.tb .grid.morning .bk{font-size:16px;flex-wrap:wrap;white-space:nowrap;row-gap:2px}
+.tb .grid.morning .bk .who{font-size:17px}
+.card.clean .tm{color:#8F887C}
+.card.clean .cl{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:#BDB5A6;line-height:1.35}
+/* スマホ予約の案内（タブレット右側） */
+.tb .side{width:268px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.tb .phone{flex:1;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.tb .phone .pt{font-family:'Shippori Mincho B1',serif;font-size:25px;font-weight:700;line-height:1.35}
+.tb .phone ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.tb .phone li{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;text-align:left;background:#fff;border-radius:10px;padding:7px 10px}
+.tb .phone li svg{flex-shrink:0;color:var(--gold2)}
+.tb .qrbox{width:206px;height:206px;background:#fff;border:3px solid var(--gold2);border-radius:12px;display:grid;place-items:center;padding:6px}
+.tb .phone .cta{font-size:16px;font-weight:700;color:#5E574C}
+.tb .help{background:#3A2F1E;border:2px solid var(--gold);color:#F3E3C3;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;line-height:1.4}
 .sec{display:flex;align-items:baseline;gap:14px}
 .sec h2{margin:0;font-weight:700;letter-spacing:.06em}
 .sec .m{font-size:16px;color:var(--mute)}
-.tb .sec h2{font-size:26px}
-.tb .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.tb .sec h2{font-size:24px}
+.tb .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:4px}
+.tb .fnote{font-size:14px;color:var(--mute);line-height:1.5;margin-top:auto}
 .banner{background:#3A2F1E;border:2px solid var(--gold);color:#F3E3C3;border-radius:14px;padding:12px 20px;font-size:22px;font-weight:700;text-align:center}
 /* 予約表のカード：押せる枠＝金の枠線と塗りボタン／予約済み＝点線・斜線・×マーク */
 .card{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;color:var(--txt);width:100%;min-height:122px;font-family:inherit}
@@ -57,6 +86,9 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .card.free .pill{display:block;background:var(--gold);color:var(--ink);border-radius:999px;text-align:center;font-weight:700;font-size:19px;padding:10px 6px;letter-spacing:.04em}
 .card.free:active{transform:scale(.97);background:#3A342A}
 .card.free.checking .pill{background:#8C7448}
+.card.live{border-color:#F0D9A8;background:#2B2418}
+.card.live .tm i{color:#F0D9A8;font-weight:700}
+.card.live .pill{background:#F0D9A8}
 .card.booked{background:repeating-linear-gradient(135deg,#1E1D1A 0 12px,#23211E 12px 24px);border:3px dashed #5E584E;color:#857E72}
 .card.booked .tm{color:#857E72}.card.booked .tm i{color:#857E72}
 .card .bk{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;color:#A39B8C}
@@ -65,12 +97,6 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .card.wait .pill{display:block;background:#3A3732;color:#BDB5A6;border-radius:999px;text-align:center;font-weight:700;font-size:17px;padding:10px 6px}
 .card.mine{background:#2B2418;border:3px solid #F0D9A8}
 .card.mine .bk{color:#F0D9A8}
-.tb footer{height:100px;flex-shrink:0;padding:0 36px;display:flex;align-items:center;gap:24px;border-top:1px solid var(--line)}
-.tb .help{font-size:23px;font-weight:700;display:flex;align-items:center;gap:10px}
-.tb .fnote{font-size:15px;color:var(--mute);line-height:1.5;margin-top:4px}
-.tb .qr{display:flex;align-items:center;gap:12px;margin-left:auto}
-.tb .qrbox{width:82px;height:82px;flex-shrink:0;background:#fff;border-radius:6px;display:grid;place-items:center;padding:4px}
-.tb .qt{font-size:15px;font-weight:700;color:var(--gold);line-height:1.5;width:150px}
 /* 入力の流れ（タブレット） */
 .flow{flex:1;min-height:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:18px 36px 22px;gap:12px}
 .flow-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -187,8 +213,9 @@ const CONFIG = {
 const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
-    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', booked: '予約済み', mine: 'あなたのご予約',
-    waitPill: t => `${t}から受付`, who: n => `${n} 様`,
+    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '利用を開始する', booked: '予約済み', mine: 'あなたのご予約',
+    liveText: e => `今すぐ（${e}まで）`, liveSub: e => `${e}まで`, doneSubLive: 'このままご利用いただけます。', doneLive: 'ご利用を受け付けました',
+    waitPill: t => `${t}から受付`, who: n => `${n} 様`, ended: '受付終了',
     secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
     mornThis: '今朝 ', mornNext: '明日の朝 ',
     slotText: (s, e) => `${s}から（45分）`, slotShort: (s, e) => `${s}から`,
@@ -204,6 +231,8 @@ const T = {
     help: 'わからないときは、フロントへお声がけください',
     note: '※ ご予約は今夜と明日の朝を合わせて、1室1枠（45分）までです。',
     qrTitle: 'スマホでも\n予約できます',
+    phonePts: ['空き状況がすぐわかる', 'お部屋からそのまま予約', '予約の確認もいつでも'], phoneCta: 'カメラで読み取ってください',
+    cleanFrom: 'から60分', cleanText: '清掃のため\nご利用いただけません',
     notOpen: t => `ご予約の受付は ${t} からです。それまではフロントにお申し付けください。`,
     noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…', checking: '確認しています…',
     myBooking: (label, room) => `あなたのご予約：${label}（${room}号室）`,
@@ -211,14 +240,15 @@ const T = {
       taken: 'この時間は、ほかのお客様が先にご予約されました。別の時間をお選びください。',
       room_dup: s => `このお部屋は、すでに${s}からご予約済みです。ご予約は今夜と明日の朝を合わせて1室1枠までです。`,
       bad_room: 'お部屋番号をご確認ください。', bad_name: 'お名前（名字）を入力してください。',
-      not_open: 'まだ受付時間前です。', past: 'この時間は受付を終了しました。', closed: 'この時間は受付していません。',
+      not_open: 'まだ受付時間前です。', past: 'この時間は受付終了です。', closed: 'この時間は受付していません。',
       other: 'うまく送信できませんでした。もう一度お試しいただくか、フロントにお申し付けください。',
     },
   },
   en: {
     title: 'Private Bath Booking', sub: 'KOMORIYU', brand: 'AWA NISHIIZU', today: 'TODAY', todayEn: '',
-    each45: '45 min each', from45: '45 min', bookThis: 'Book this time', booked: 'Booked', mine: 'Your booking',
-    waitPill: t => `Opens at ${t}`, who: n => n,
+    each45: '45 min each', from45: '45 min', bookThis: 'Book this time', startNow: 'Use it now', booked: 'Booked', mine: 'Your booking',
+    liveText: e => `Now (until ${e})`, liveSub: e => `until ${e}`, doneSubLive: 'You can use it right away.', doneLive: "You're all set",
+    waitPill: t => `Opens at ${t}`, who: n => n, ended: 'Closed',
     secEve: (dt, isToday) => isToday ? `Tonight · ${dt}` : `Evening · ${dt}`, secMorn: (dt, isToday) => isToday ? `This morning · ${dt}` : `Tomorrow morning · ${dt}`,
     mornThis: 'This morning ', mornNext: 'Tomorrow ',
     slotText: (s, e) => `${s} – ${e}`, slotShort: (s, e) => `${s} – ${e}`,
@@ -233,7 +263,9 @@ const T = {
     home: 'Back to start', countdown: n => `Returning to start in ${n} sec.`,
     help: 'Need help? Please ask at the front desk.',
     note: '* One 45-minute slot per room (tonight or tomorrow morning).',
-    qrTitle: 'You can also\nbook on your phone',
+    qrTitle: 'Book on\nyour phone',
+    phonePts: ['See availability anytime', 'Book from your room', 'Check your booking'], phoneCta: 'Scan with your phone camera',
+    cleanFrom: '60 min', cleanText: 'Closed for cleaning',
     notOpen: t => `Booking opens at ${t}. Until then, please ask at the front desk.`,
     noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…', checking: 'Checking…',
     myBooking: (label, room) => `Your booking: ${label} (Room ${room})`,
@@ -264,7 +296,8 @@ const half = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode
 const api = DEMO ? demoApi() : {
   async status(d, k, tk) {
     const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk);
-    const r = await fetch(CONFIG.API_URL + '?' + p.toString(), { cache: 'no-store' }); return r.json();
+    const r = await fetch(CONFIG.API_URL + '?' + p.toString(), { cache: 'no-store' });
+    const j = await r.json(); if (j && j.slots) j.slots.forEach(x => x.end = endOf(x.slot)); return j;
   },
   async auth(k) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({ a: 'auth', k }).toString()); return r.json(); },
   async post(body) {
@@ -279,7 +312,8 @@ function demoApi() {
   const MORN = ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'];
   const PATS = { '通常': ['6:00', '7:00', '8:00', '9:00'], '中稼働': ['5:00', '6:00', '7:00', '8:00', '9:00'], '高稼働': ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'] };
   const now = new Date(); const today = `${now.getFullYear()}-${('0' + (now.getMonth() + 1)).slice(-2)}-${('0' + now.getDate()).slice(-2)}`;
-  const NOW = 14 * 60;
+  const dn = (q.get('demoNow') || '14:00').split(':').map(Number);
+  const NOW = dn[0] * 60 + (dn[1] || 0);  // デモの現在時刻（?demoNow=15:20 で変えられる）
   const db = {}; db[today] = { cells: { '15:00': { room: '', name: '山田 太郎', src: 'tripla', resNo: 'TA0001' }, '17:00': { room: '201', name: '佐藤', src: 'tablet' }, '20:00': { room: '', name: '【要取消】山田 太郎', src: 'tripla', resNo: 'TA0001' }, '7:00': { room: '305', name: '田中', src: 'phone' } }, pattern: '通常' };
   const PIN = '0000';
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -294,13 +328,13 @@ function demoApi() {
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
       const slots = EVE.map(x => ({ slot: x, day: 0 })).concat(MORN.map(x => ({ slot: x, day: 1 }))).map(def => {
         const c = row.cells[def.slot];
-        const state = !inPat(def, row) ? 'closed' : abs(def) <= nowA ? 'past' : c ? 'booked' : 'free';
+        const state = !inPat(def, row) ? 'closed' : abs(def) + 45 <= nowA ? 'past' : c ? 'booked' : abs(def) <= nowA ? 'live' : 'free';
         const o = { slot: def.slot, day: def.day, end: endOf(def.slot), state };
         if (staff && c) { const over = c.name.indexOf('【要取消】') === 0; Object.assign(o, { room: c.room, name: over ? c.name.slice(5) : c.name, src: c.src, resNo: c.resNo || '', over }); }
         else if (MODE === 'tablet' && c && state === 'booked') o.who = c.name.replace(/^【要取消】/, '').split(/[ 　]/)[0];
         return o;
       });
-      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: '14:00', open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed') });
+      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: `${Math.floor(NOW / 60)}:${('0' + NOW % 60).slice(-2)}`, open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed') });
     },
     async auth(k) { return wait({ ok: k === PIN }); },
     async post(b) {
@@ -316,13 +350,13 @@ function demoApi() {
         const room = half(b.room).replace(/\s/g, ''); const name = String(b.name || '').replace(/[\s　]+/g, '').replace(/様$/, '');
         if (!/^\d{1,4}$/.test(room)) return wait({ ok: false, error: 'bad_room' });
         if (!name) return wait({ ok: false, error: 'bad_name' });
-        if (!staff && key === today && abs(def) <= NOW) return wait({ ok: false, error: 'past' });
+        if (!staff && key === today && abs(def) + 45 <= NOW) return wait({ ok: false, error: 'past' });
         if (!inPat(def, row)) return wait({ ok: false, error: 'closed' });
         if (cells[b.slot]) return wait({ ok: false, error: 'taken' });
         const dup = Object.keys(cells).find(x => cells[x].room === room);
         if (dup && !(staff && b.force)) return wait({ ok: false, error: 'room_dup', slot: dup, day: defOf(dup).day });
         cells[b.slot] = { room, name, src: staff ? 'front' : (b.src === 'tablet' ? 'tablet' : 'phone') };
-        return wait({ ok: true, date: key, slot: b.slot, day: def.day, end: endOf(b.slot), room, name });
+        return wait({ ok: true, date: key, slot: b.slot, day: def.day, end: endOf(b.slot), room, name, live: key === today && abs(def) <= NOW });
       }
       if (!staff) return wait({ ok: false, error: 'auth' });
       const c = cells[b.slot]; if (!c) return wait({ ok: false, error: 'not_found' });
@@ -356,8 +390,9 @@ async function loadGuest() {
 
 /* 枠の名前（翌朝の枠は「明日の朝 6:00」） */
 function mornPrefix(day) { const d = G.data, t = tt(); return day === 1 ? (d && d.morningDate === d.calToday ? t.mornThis : t.mornNext) : ''; }
-function slotName(s) { return mornPrefix(s.day) + tt().slotText(s.slot, s.end || endOf(s.slot)); }
-function shortName(s) { return mornPrefix(s.day) + tt().slotShort(s.slot, s.end || endOf(s.slot)); }
+function isLive(s) { return s.state === 'live' || s.live === true; }
+function slotName(s) { return isLive(s) ? tt().liveText(endOf(s.slot)) : mornPrefix(s.day) + tt().slotText(s.slot, endOf(s.slot)); }
+function shortName(s) { return isLive(s) ? tt().liveText(endOf(s.slot)) : mornPrefix(s.day) + tt().slotShort(s.slot, endOf(s.slot)); }
 function secTitle(day) {
   const d = G.data, t = tt();
   return day === 0 ? t.secEve(fmtDate(d.date, G.lang), d.date === d.calToday) : t.secMorn(fmtDate(d.morningDate, G.lang), d.morningDate === d.calToday);
@@ -380,10 +415,16 @@ const ICON_BELL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" s
 
 function cardHtml(s, mine) {
   const t = tt(), tm = `<span class="tm">${s.slot}<i>${esc(G.lang === 'ja' ? t.from45 : '– ' + s.end)}</i></span>`;
+  if (s.state === 'past') return `<div class="card ended" role="img" aria-label="${esc(slotName(s))} ${esc(t.ended)}">${tm}<span class="en">${esc(t.ended)}</span></div>`;
   if (mine && s.slot === mine.slot) return `<div class="card mine" role="img" aria-label="${esc(slotName(s))} ${esc(t.mine)}">${tm}<span class="bk">${ICON_STAR}${esc(t.mine)}</span></div>`;
-  if (s.state === 'booked') return `<div class="card booked" role="img" aria-label="${esc(slotName(s))} ${esc(t.booked)}">${tm}<span><span class="bk">${ICON_X}${esc(t.booked)}</span>${s.who ? `<span class="who">${esc(t.who(s.who))}</span>` : ''}</span></div>`;
+  if (s.state === 'booked') return `<div class="card booked" role="img" aria-label="${esc(slotName(s))} ${esc(t.booked)}">${tm}<span class="bk">${ICON_X}${esc(t.booked)}${s.who ? `<span class="who">${esc(t.who(s.who))}</span>` : ''}</span></div>`;
   if (s.state === 'notyet') return `<div class="card wait" role="img" aria-label="${esc(slotName(s))}">${tm}<span class="pill">${esc(t.waitPill(G.data.openTime))}</span></div>`;
   const chk = G.checking === s.slot;
+  if (s.state === 'live') {
+    // 利用時間中の空き枠：いまから終了時刻まで使える
+    const tmL = `<span class="tm">${s.slot}<i>${esc(t.liveSub(endOf(s.slot)))}</i></span>`;
+    return `<button class="card free live${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.startNow)}">${tmL}<span class="pill">${esc(chk ? t.checking : t.startNow)}</span></button>`;
+  }
   return `<button class="card free${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.bookThis)}">${tm}<span class="pill">${esc(chk ? t.checking : t.bookThis)}</span></button>`;
 }
 
@@ -392,14 +433,28 @@ function guestSections() {
   const d = G.data, t = tt();
   if (!d) return `<div class="banner">${esc(G.loadErr ? t.e.other : t.loading)}</div>`;
   const mine = myBooking();
-  const groups = [0, 1].map(day => ({ day, list: d.slots.filter(s => s.day === day && s.state !== 'past') })).filter(g => g.list.length);
+  // タブレットは枠の位置を一日中変えない（終わった枠も「受付終了」で残す）。スマホは終わった枠を出さない
+  const tab = MODE === 'tablet';
+  const groups = [0, 1].map(day => ({ day, list: d.slots.filter(s => s.day === day && (tab || s.state !== 'past')) })).filter(g => g.list.length);
+  const anyOpen = d.slots.some(s => s.state === 'free' || s.state === 'live' || s.state === 'notyet');
   let html = '';
   if (!d.open) html += `<div class="banner">${esc(t.notOpen(d.openTime))}</div>`;
   if (mine) html += `<div class="mynote">${esc(t.myBooking(shortName(mine), mine.room))}</div>`;
-  if (!groups.length) return html + `<div class="banner">${esc(t.noneLeft)}</div>`;
-  return html + groups.map(g => `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
-    <div class="${MODE === 'tablet' ? 'grid' : 'list'}">${g.list.map(s => cardHtml(s, mine)).join('')}</div>`).join('');
+  if (!anyOpen) html += `<div class="banner">${esc(t.noneLeft)}</div>`;
+  if (!groups.length) return html;
+  return html + groups.map(g => {
+    let cards = g.list.map(s => cardHtml(s, mine));
+    // タブレットだけ：19:00〜20:00の清掃時間を、押せない枠として並べる（「なぜ19時がないのか」を防ぐ）
+    if (tab && g.day === 0) {
+      const at = g.list.findIndex(s => toMinJs(s.slot) >= 20 * 60);
+      if (at !== -1) cards.splice(at, 0, `<div class="card clean" role="img" aria-label="19:00 ${esc(t.cleanText.replace('\n', ''))}"><span class="tm">19:00<i>${esc(t.cleanFrom)}</i></span><span class="cl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 5l14 14"/></svg><span class="pre">${esc(t.cleanText)}</span></span></div>`);
+    }
+    return `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
+    <div class="${tab ? `grid${g.day === 1 ? ' morning' + (g.list.length <= 4 ? ' g4' : '') : ''}` : 'list'}">${cards.join('')}</div>`;
+  }).join('');
 }
+
+function toMinJs(t) { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; }
 
 /* ---------- あいうえお表・ABC ---------- */
 const KANA_ROWS = [
@@ -448,9 +503,9 @@ function flowHtml() {
   if (G.step === 'done' && G.done) {
     return `<div class="flow-body" style="gap:16px">
       <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#8A6A35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
-      <div class="q mincho" style="font-size:${MODE === 'tablet' ? 40 : 28}px">${esc(t.done)}</div>
+      <div class="q mincho" style="font-size:${MODE === 'tablet' ? 40 : 28}px">${esc(isLive(G.done) ? t.doneLive : t.done)}</div>
       <div class="confirm"><div class="l1">${esc(slotName(G.done))}</div><div class="l2">${esc(t.room(G.done.room))}　${esc(t.who(G.done.name))}</div></div>
-      <div class="q" style="font-size:${MODE === 'tablet' ? 24 : 18}px;font-weight:500">${esc(t.doneSub)}<br>${esc(MODE === 'tablet' ? t.doneShown : t.donePhone)}</div>
+      <div class="q" style="font-size:${MODE === 'tablet' ? 24 : 18}px;font-weight:500">${esc(isLive(G.done) ? t.doneSubLive : t.doneSub)}<br>${esc(MODE === 'tablet' ? t.doneShown : t.donePhone)}</div>
       <div class="flow-acts" style="justify-content:center;width:100%"><button class="back" id="btnHome" style="width:auto;padding:0 32px">${esc(t.home)}</button></div>
       ${MODE === 'tablet' ? '<div class="ferr" id="countdown" style="color:#5E574C;font-weight:500"></div>' : ''}
     </div>`;
@@ -507,9 +562,13 @@ function renderGuest() {
     $('app').innerHTML = `<div id="stage"><div class="tb">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}<small>${esc(t.sub)}</small></h1></div>
         <div class="hr"><div class="today"><div class="l">${esc(t.today)}${t.todayEn ? ' ' + esc(t.todayEn) : ''}</div><div class="d mincho">${esc(dateTxt)}</div></div>${langBtn}</div></header>
-      ${inFlow ? `<div class="flow">${flowHtml()}</div>` : `<main>${guestSections()}</main>
-      <footer><div><div class="help">${ICON_BELL}${esc(t.help)}</div><div class="fnote">${esc(t.note)}</div></div>
-        <div class="qr"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="qt mincho pre">${esc(t.qrTitle)}</div></div></footer>`}
+      ${inFlow ? `<div class="flow">${flowHtml()}</div>` : `<main><div class="slots">${guestSections()}<div class="fnote">${esc(t.note)}</div></div>
+        <div class="side">
+          <div class="phone"><div class="pt pre">${esc(t.qrTitle)}</div>
+            <ul>${t.phonePts.map(x => `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${esc(x)}</li>`).join('')}</ul>
+            <div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="cta">${esc(t.phoneCta)}</div></div>
+          <div class="help">${ICON_BELL}<span>${esc(t.help)}</span></div>
+        </div></main>`}
     </div></div>`;
     fitStage(); if (!inFlow) drawQr();
   } else {
@@ -578,7 +637,7 @@ async function pickSlot(slot) {
   let fresh = null, got = false;
   try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
   G.checking = '';
-  if (got && (!fresh || fresh.state !== 'free')) {
+  if (got && (!fresh || (fresh.state !== 'free' && fresh.state !== 'live'))) {
     renderGuest();
     showToast(!fresh ? t.e.closed : fresh.state === 'booked' ? t.e.taken : fresh.state === 'notyet' ? t.e.not_open : t.e.past);
     return;
@@ -645,7 +704,7 @@ function drawQr() {
   const url = location.origin + location.pathname + (DEMO && CONFIG.API_URL ? '?demo=1' : '');
   if (typeof QRCode === 'undefined') { box.textContent = 'QR'; return; }
   box.innerHTML = '';
-  new QRCode(box, { text: url, width: 74, height: 74, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  new QRCode(box, { text: url, width: 188, height: 188, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
 }
 /* ============================================================
  * フロント
@@ -697,8 +756,8 @@ function renderFront() {
     const has = !!s.name;
     const tag = s.over ? '<span class="tag t-over">要取消</span>'
       : s.state === 'closed' && !has ? '<span class="tag t-past">パターン外</span>'
-      : s.state === 'past' ? `<span class="tag t-past">${has ? '終了（予約あり）' : '終了'}</span>`
-      : has ? '<span class="tag t-booked">予約あり</span>' : '<span class="tag t-free">空き</span>';
+      : s.state === 'past' ? `<span class="tag t-past">${has ? '受付終了（予約あり）' : '受付終了'}</span>`
+      : has ? '<span class="tag t-booked">予約あり</span>' : s.state === 'live' ? '<span class="tag t-free">空き（利用時間中）</span>' : '<span class="tag t-free">空き</span>';
     const acts = has
       ? `<button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
       : (s.state !== 'past' && s.state !== 'closed' ? `<button class="primary" data-act="book" data-slot="${s.slot}">代理予約</button>` : '');
