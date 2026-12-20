@@ -181,6 +181,8 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .fr .acts button{height:38px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:700;border:1.5px solid var(--ink);background:#fff}
 .fr .acts .primary{background:var(--ink);color:#fff}
 .fr .acts .danger{border-color:var(--red);color:var(--red)}
+.fr .acts .needroom{background:#B8621B;border-color:#B8621B;color:#fff}
+.fr .noroom{display:inline-block;font-size:13px;font-weight:700;color:#B8621B;border:1.5px dashed #B8621B;border-radius:6px;padding:1px 8px}
 .fr .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid #D8D0C0;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .fr .login input{height:52px;font-size:22px;letter-spacing:.2em}
 .fr .tbl{position:relative}
@@ -213,6 +215,14 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .fr .mc li b{display:inline-block;min-width:44px;font-weight:700}
 .fr .mc li .rm{color:#5E574C;margin-right:4px}
 .fr .mc li.ov{color:var(--red)}
+.fr .patp{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #D8D0C0;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.fr .patp .pl{display:flex;flex-direction:column;gap:2px}
+.fr .patp .pl b{font-size:16px}.fr .patp .pl span{font-size:12px;color:#5E574C}
+.fr .seg{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.fr .seg button{flex:1;min-width:170px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1.5px solid #8C8476;border-radius:10px;background:#fff;font-family:inherit;color:var(--ink);text-align:left}
+.fr .seg button b{font-size:16px}.fr .seg button small{font-size:12px;color:#5E574C}
+.fr .seg button.on{background:#1C1B19;border-color:#1C1B19;color:#fff}.fr .seg button.on small{color:#D9D2C4}
+.fr .seg button:disabled{opacity:.55}.fr .seg button.busy{opacity:1;outline:3px solid var(--gold)}
 .fr .msg{background:#FFF8E6;border:1.5px solid #E2C26A;border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px;line-height:1.7}
 .fr .msg.ok{background:#EEF6EF;border-color:#7FB08A}
 .modal{position:fixed;inset:0;background:rgba(20,19,17,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -248,7 +258,10 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .tb .card.free{border-color:#F4EFE6}
 .tb .card.live{border-color:#FFFFFF}
 .card .tm i{font-size:20px;font-weight:700;color:#F4EFE6;margin-left:10px;letter-spacing:.02em}
-.tb .grid.morning .tm i{font-size:17px}
+.tb .grid.morning .tm i{font-size:15px;margin-left:6px}
+.tb .grid.morning .tm{font-size:28px}
+.tb .grid{grid-auto-rows:1fr}
+.tb .grid.morning .tm .sub{font-size:14px;margin-left:6px}
 .card.booked .tm i,.card.ended .tm i{color:#857E72;font-weight:500}
 .card.clean .tm i{color:#A39B8C}
 .ph .card .tm i{font-size:16px}
@@ -292,7 +305,7 @@ const T = {
     note: '※ ご予約は1室1回（45分）までです。今夜か明日の朝のどちらかをお選びください。',
     qrTitle: 'スマホから\n空き確認・\n予約できます',
     phoneSub: '空き状況の確認も、ご予約も\nお部屋からできます', phoneCta: 'カメラで読み取ってください',
-    cleanFrom: 'から60分', cleanText: '清掃のため利用できません',
+    cleanFrom: 'から60分', cleanText: '清掃のため利用できません', cleanShort: '清掃時間',
     notOpen: t => `ご予約の受付は ${t} からです。それまではフロントにお申し付けください。`,
     noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…', checking: '確認しています…',
     myBooking: (label, room) => `あなたのご予約：${label}（${room}号室）`,
@@ -325,7 +338,7 @@ const T = {
     note: '* One 45-minute slot per room. Please choose either tonight or tomorrow morning.',
     qrTitle: 'On your phone:\ncheck & book',
     phoneSub: 'Check availability and book\nfrom your room', phoneCta: 'Scan with your phone camera',
-    cleanFrom: '60 min', cleanText: 'Closed for cleaning',
+    cleanFrom: '60 min', cleanText: 'Closed for cleaning', cleanShort: 'Cleaning',
     notOpen: t => `Booking opens at ${t}. Until then, please ask at the front desk.`,
     noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…', checking: 'Checking…',
     myBooking: (label, room) => `Your booking: ${label} (Room ${room})`,
@@ -368,8 +381,10 @@ const api = DEMO ? demoApi() : {
 };
 
 function demoApi() {
-  // デモでは「当日14:00」として動かす。夜8枠＋翌朝6枠、朝パターン（空欄＝通常）
+  // デモでは「当日14:00」として動かす。夜8枠＋深夜2枠＋翌朝6枠、稼働パターン（空欄＝通常）
   const EVE = ['15:00', '16:00', '17:00', '18:00', '20:00', '21:00', '22:00', '23:00'];
+  const LATE = ['24:00', '1:00'];
+  const LPATS = { '通常': [], '中稼働': ['24:00'], '高稼働': ['24:00', '1:00'] };
   const MORN = ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'];
   const PATS = { '通常': ['6:00', '7:00', '8:00', '9:00'], '中稼働': ['5:00', '6:00', '7:00', '8:00', '9:00'], '高稼働': ['4:00', '5:00', '6:00', '7:00', '8:00', '9:00'] };
   const now = new Date(); const today = `${now.getFullYear()}-${('0' + (now.getMonth() + 1)).slice(-2)}-${('0' + now.getDate()).slice(-2)}`;
@@ -381,10 +396,10 @@ function demoApi() {
     const k = addDays(today, n); db[k] = db[k] || { cells: {}, pattern: '通常' }; db[k].cells[slot] = { room, name, src: src || 'tablet' };
   });
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-  const defOf = slot => EVE.indexOf(slot) !== -1 ? { slot, day: 0 } : MORN.indexOf(slot) !== -1 ? { slot, day: 1 } : null;
-  const abs = d => toMin(d.slot) + d.day * 1440;
+  const defOf = slot => EVE.indexOf(slot) !== -1 ? { slot, day: 0 } : LATE.indexOf(slot) !== -1 ? { slot, day: 0, late: true } : MORN.indexOf(slot) !== -1 ? { slot, day: 1 } : null;
+  const abs = d => toMin(d.slot) + d.day * 1440 + (d.day === 0 && toMin(d.slot) < 720 ? 1440 : 0);
   const rowOf = key => (db[key] = db[key] || { cells: {}, pattern: '通常' });
-  const inPat = (d, row) => d.day === 0 || PATS[row.pattern].indexOf(d.slot) !== -1;
+  const inPat = (d, row) => d.late ? LPATS[row.pattern].indexOf(d.slot) !== -1 : d.day === 0 || PATS[row.pattern].indexOf(d.slot) !== -1;
   const wait = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(x))), +(q.get('demoDelay') || 250)));  // ?demoDelay=3000 で通信の遅さを再現
   return {
     async month(ym, k) {
@@ -401,7 +416,7 @@ function demoApi() {
     async status(d, k, tk) {
       const staff = k === PIN; const key = staff && d ? d : today; const row = rowOf(key);
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
-      const slots = EVE.map(x => ({ slot: x, day: 0 })).concat(MORN.map(x => ({ slot: x, day: 1 }))).map(def => {
+      const slots = EVE.concat(LATE, MORN).map(defOf).map(def => {
         const c = row.cells[def.slot];
         const state = !inPat(def, row) ? 'closed' : abs(def) + 45 <= nowA ? 'past' : c ? 'booked' : abs(def) <= nowA ? 'live' : 'free';
         const o = { slot: def.slot, day: def.day, end: endOf(def.slot), state };
@@ -416,7 +431,7 @@ function demoApi() {
       const staff = b.k === PIN; const key = staff && b.d ? b.d : today; const row = rowOf(key); const cells = row.cells;
       if (b.a === 'pattern') {
         if (!staff) return wait({ ok: false, error: 'auth' });
-        const blocked = MORN.filter(x => PATS[b.pattern].indexOf(x) === -1 && cells[x]);
+        const blocked = EVE.concat(LATE, MORN).map(defOf).filter(x => !inPat(x, { pattern: b.pattern }) && cells[x.slot]).map(x => (x.day === 1 ? '翌朝' : '') + x.slot);
         if (blocked.length) return wait({ ok: false, error: 'pattern_conflict', slots: blocked });
         row.pattern = b.pattern; return wait({ ok: true, pattern: b.pattern });
       }
@@ -435,6 +450,13 @@ function demoApi() {
       }
       if (!staff) return wait({ ok: false, error: 'auth' });
       const c = cells[b.slot]; if (!c) return wait({ ok: false, error: 'not_found' });
+      if (b.a === 'room') {
+        const room = half(b.room || '').replace(/\s/g, '');
+        if (room && (!/^\d{1,4}$/.test(room) || DEMO_ROOMS.indexOf(room) === -1)) return wait({ ok: false, error: 'bad_room' });
+        const dup = room && Object.keys(cells).find(x => x !== b.slot && cells[x].room === room);
+        if (dup && !b.force) return wait({ ok: false, error: 'room_dup', slot: dup, day: defOf(dup).day });
+        c.room = room; return wait({ ok: true, room, name: c.name.replace(/^【要取消】/, '') });
+      }
       if (b.a === 'cancel') { delete cells[b.slot]; return wait({ ok: true, src: c.src, resNo: c.resNo || '', future: key > today }); }
       if (b.a === 'move') {
         const to = defOf(b.to); if (!to) return wait({ ok: false, error: 'bad_slot' });
@@ -522,16 +544,19 @@ function guestSections() {
   if (!anyOpen) html += `<div class="banner">${esc(t.noneLeft)}</div>`;
   if (!groups.length) return html;
   return html + groups.map(g => {
-    // 朝が5枠・6枠のとき（中稼働・高稼働）は1行に並べ、ボタンの文字を短くする
-    const compact = tab && g.day === 1 && g.list.length > 4;
+    // 夜：清掃を入れて9枚（通常）は3列、10枚（中稼働）は5列、11枚（高稼働）は6列。朝：5枠・6枠は1行に並べる
+    // 列が多いときは、ボタンの文字を短くする
+    const nightCards = g.list.length + 1;
+    const cols = g.day === 1 ? Math.max(g.list.length, 4) : nightCards <= 9 ? 3 : nightCards === 10 ? 5 : 6;
+    const compact = tab && cols > 4;
     let cards = g.list.map(s => cardHtml(s, mine, compact));
     // タブレットだけ：19:00〜20:00の清掃時間を、押せない枠として並べる（「なぜ19時がないのか」を防ぐ）
     if (tab && g.day === 0) {
       const at = g.list.findIndex(s => toMinJs(s.slot) >= 20 * 60);
-      if (at !== -1) cards.splice(at, 0, `<div class="card clean" role="img" aria-label="19:00 ${esc(t.cleanText.replace('\n', ''))}"><span class="tm">19:00<i>${esc(t.cleanFrom)}</i></span><span class="cl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 5l14 14"/></svg><span class="pre">${esc(t.cleanText)}</span></span></div>`);
+      if (at !== -1) cards.splice(at, 0, `<div class="card clean" role="img" aria-label="19:00 ${esc(t.cleanText.replace('\n', ''))}"><span class="tm">19:00<i>${esc(t.cleanFrom)}</i></span><span class="cl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 5l14 14"/></svg><span class="pre">${esc(compact ? t.cleanShort : t.cleanText)}</span></span></div>`);
     }
     return `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
-    <div class="${tab ? `grid${g.day === 1 ? ' morning' : ''}` : 'list'}" style="${tab && g.day === 1 ? `grid-template-columns:repeat(${Math.max(g.list.length, 4)},minmax(0,1fr))` : ''}">${cards.join('')}</div>`;
+    <div class="${tab ? `grid${g.day === 1 || compact ? ' morning' : ''}` : 'list'}" style="${tab ? `grid-template-columns:repeat(${cols},minmax(0,1fr))` : ''}">${cards.join('')}</div>`;
   }).join('');
 }
 
@@ -925,23 +950,26 @@ function renderFront() {
       : s.state === 'past' ? `<span class="tag t-past">${has ? '受付終了（予約あり）' : '受付終了'}</span>`
       : has ? '<span class="tag t-booked">予約あり</span>' : s.state === 'live' ? '<span class="tag t-free">空き（利用時間中）</span>' : '<span class="tag t-free">空き</span>';
     const acts = has
-      ? `<button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
+      ? `<button data-act="room" data-slot="${s.slot}" class="${s.room ? '' : 'needroom'}">${s.room ? '部屋を直す' : '部屋を入れる'}</button><button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
       : (s.state !== 'past' && s.state !== 'closed' ? `<button class="primary" data-act="book" data-slot="${s.slot}">代理予約</button>` : '');
     return `<tr class="${s.over ? 'over' : ''}" style="${s.state === 'closed' && !has ? 'opacity:.55' : ''}"><td class="time">${s.slot}<span style="font-size:13px;font-weight:500;margin-left:6px;font-family:'Zen Kaku Gothic New'">–${s.end}</span></td>
-      <td>${tag}</td><td>${esc(s.room || (has ? '—' : ''))}</td><td>${has ? esc(s.name) + ' 様' : ''}</td>
+      <td>${tag}</td><td>${s.room ? esc(s.room) : has ? '<span class="noroom">未登録</span>' : ''}</td><td>${has ? esc(s.name) + ' 様' : ''}</td>
       <td>${has ? esc(SRC[s.src] || s.src) + (s.resNo ? `<div style="font-size:12px;color:#5E574C">${esc(s.resNo)}</div>` : '') : ''}</td>
       <td><div class="acts">${acts}</div></td></tr>`;
   };
   const secRow = html => `<tr><td colspan="6" style="background:#1C1B19;color:#F3EEE4;font-weight:700;font-size:16px;padding:10px 14px">${html}</td></tr>`;
-  const patSel = `<span style="float:right;font-weight:500;font-size:14px">朝のパターン：<select id="pat" style="height:34px;font-size:15px;border-radius:6px;margin:0 6px;font-family:inherit">${(d.patterns || []).map(x => `<option ${x === d.pattern ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><button id="patBtn" style="height:34px;padding:0 12px;border-radius:6px;border:1.5px solid #F3EEE4;background:transparent;color:#F3EEE4;font-weight:700;font-family:inherit">切り替える</button></span>`;
+  const PAT_DESC = { '通常': '夜は23:00まで／朝は6:00から', '中稼働': '夜は24:00まで／朝は5:00から', '高稼働': '夜は1:00まで／朝は4:00から' };
+  const patPanel = `<div class="patp"><div class="pl"><b>稼働パターン</b><span>この日のタブレット・スマホに出す枠が切り替わります</span></div>
+    <div class="seg">${(d.patterns || []).map(x => `<button data-pat="${esc(x)}" class="${x === d.pattern ? 'on' : ''}" ${L ? 'disabled' : ''}><b>${esc(x)}</b><small>${esc(PAT_DESC[x] || '')}</small></button>`).join('')}</div></div>`;
   const rows = secRow(`${esc(fmtDate(d.date, 'ja'))}　夜`) + d.slots.filter(x => x.day === 0).map(row).join('')
-    + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}（現在：${esc(d.pattern)}）${patSel}`) + d.slots.filter(x => x.day === 1).map(row).join('');
+    + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}`) + d.slots.filter(x => x.day === 1).map(row).join('');
   $('app').innerHTML = `<div class="fr">
     <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
       <div class="nav"><button id="toMonth" class="monthbtn">月の一覧</button><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
         <input type="date" id="dpick" value="${shown}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(shown, 'ja'))}</span></div></header>
     ${F.msg ? `<div class="msg ${F.msgOk ? 'ok' : ''}" role="status">${esc(F.msg).replace(/\n/g, '<br>')}</div>` : ''}
     <div class="bar"><span>${L ? `<b class="loading-chip"><span class="spin"></span>${L === 'refresh' ? '最新の状態に更新中…' : '読み込み中…'}</b>　` : ''}お客様の受付開始：${esc(d.openTime)}　現在 ${esc(d.now)}（30秒ごとに自動更新）</span><span><button id="reload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button>　<button id="logout" style="height:34px;border:none;background:none;color:#5E574C;text-decoration:underline;font-family:inherit">ログアウト</button></span></div>
+    ${L === 'switch' ? '' : patPanel}
     <div class="tbl ${L ? 'is-' + L : ''}">${L === 'switch' ? `<div class="tbl-cover"><span class="spin"></span>${esc(fmtDate(F.date, 'ja'))}を読み込み中…</div>` : ''}<table><thead><tr><th>時間</th><th>状態</th><th>部屋</th><th>お名前</th><th>予約元</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p style="font-size:13px;color:#5E574C;line-height:1.7;margin-top:14px">「公式HP」はtripla（公式ホームページ）からの事前予約です。公式HPの予約を取消・時間変更したときは、表示される案内に沿ってtripla側も確認してください。<br>管理表（スプレッドシート）を直接書き換えても、この画面に反映されます。</p>
   </div>`;
@@ -953,16 +981,16 @@ function renderFront() {
   $('reload').onclick = () => frontLoad();
   $('logout').onclick = () => { savePin(''); F.pin = ''; renderLogin(''); };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => frontAction(b.dataset.act, b.dataset.slot));
-  $('patBtn').onclick = async () => {
-    const pattern = $('pat').value;
-    if (pattern === d.pattern) return;
-    $('patBtn').disabled = true;
+  document.querySelectorAll('[data-pat]').forEach(b => b.onclick = async () => {
+    const pattern = b.dataset.pat;
+    if (pattern === d.pattern || F.loading) return;
+    document.querySelectorAll('[data-pat]').forEach(x => x.disabled = true); b.classList.add('busy');
     const r = await safePost({ a: 'pattern', d: d.date, pattern, k: F.pin });
-    if (r.ok) { F.msg = `${fmtDate(d.morningDate, 'ja')}の朝を「${pattern}」に切り替えました。`; F.msgOk = true; }
+    if (r.ok) { F.msg = `${fmtDate(d.date, 'ja')}の稼働パターンを「${pattern}」に切り替えました。タブレット・スマホにも30秒以内に反映されます。`; F.msgOk = true; }
     else if (r.error === 'pattern_conflict') { F.msg = `「${pattern}」に切り替えると、予約が入っている枠（${(r.slots || []).join('、')}）が外れます。先にその予約を時間変更か取消してください。`; F.msgOk = false; }
     else { F.msg = FERR[r.error] || 'エラーが発生しました。'; F.msgOk = false; }
     frontLoad({ fresh: true });
-  };
+  });
 }
 /* フロント画面の枠の名前（翌朝の枠は「翌朝 6:00」） */
 function fName(s) { return (s.day === 1 ? '翌朝 ' : '') + `${s.slot}–${s.end}`; }
@@ -980,7 +1008,7 @@ function modal(html, onOk, okLabel) {
   const first = m.querySelector('input,select'); if (first) first.focus();
 }
 
-const FERR = { closed: 'その時間は、いまの朝のパターンでは受け付けていません。先にパターンを切り替えてください。', taken: 'その枠はすでに埋まっています。画面を更新して確認してください。', not_found: '予約が見つかりません。画面を更新してください。', changed: 'ほかの人が先に書き換えました。画面を更新してください。', bad_room: '部屋番号を確認してください（客室シートにない番号です）。', bad_name: 'お名前を入力してください。', auth: 'PINが無効です。ログインし直してください。', busy: '混み合っています。もう一度押してください。' };
+const FERR = { closed: 'その時間は、いまの稼働パターンでは受け付けていません。先にパターンを切り替えてください。', taken: 'その枠はすでに埋まっています。画面を更新して確認してください。', not_found: '予約が見つかりません。画面を更新してください。', changed: 'ほかの人が先に書き換えました。画面を更新してください。', bad_room: '部屋番号を確認してください（客室シートにない番号です）。', bad_name: 'お名前を入力してください。', auth: 'PINが無効です。ログインし直してください。', busy: '混み合っています。もう一度押してください。' };
 
 function frontAction(act, slot) {
   const d = F.data, s = d.slots.find(x => x.slot === slot);
@@ -992,16 +1020,33 @@ function frontAction(act, slot) {
       ${isFuture ? '<div class="hint">先の日付の予約です。公式HPで同じ枠が売れないよう、予約後にtriplaのこの枠の在庫を0にしてください。</div>' : ''}`,
       async m => {
         const body = { a: 'book', d: d.date, slot, room: m.querySelector('#mroom').value, name: m.querySelector('#mname').value, k: F.pin };
-        if (m.dataset.confirmed) body.force = true;
+        if (m.dataset.confirmed === body.room) body.force = true;
         const r = await safePost(body);
         if (r.error === 'room_dup') {
-          m.dataset.confirmed = '1';
+          m.dataset.confirmed = body.room;
           return `この部屋はすでに${r.day === 1 ? '翌朝' : ''}${r.slot}から予約があります（夜と翌朝を合わせて1室1枠）。それでも追加する場合は、もう一度「予約する」を押してください。`;
         }
         if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
         F.msg = `${fName(s)}に${r.room}号室 ${r.name}様の予約を入れました。` + (isFuture ? '\ntriplaのこの枠の在庫を0にしてください。' : ''); F.msgOk = true;
         frontLoad({ fresh: true });
       }, '予約する');
+  }
+  if (act === 'room') {
+    modal(`<h3>部屋番号を${s.room ? '直す' : '入れる'}</h3><p style="margin:0;font-size:16px;line-height:1.7">宿泊日 ${fmtDate(d.date, 'ja')}　${fName(s)}<br>${esc(s.name)} 様${s.src === 'tripla' && s.resNo ? `（公式HP ${esc(s.resNo)}）` : ''}</p>
+      <label>部屋番号<input id="mroom" inputmode="numeric" maxlength="4" value="${esc(s.room || '')}"></label>
+      <div class="hint">入れると、タブレットの1室1枠の確認と、印刷用の表の部屋欄に使われます。空欄にして保存すると、部屋番号を外します。</div>`,
+      async m => {
+        const body = { a: 'room', d: d.date, slot, room: m.querySelector('#mroom').value, k: F.pin, expect: rawValue(s) };
+        if (m.dataset.confirmed === body.room) body.force = true;   // 警告を出したのと同じ番号のときだけ押し切る
+        const r = await safePost(body);
+        if (r.error === 'room_dup') {
+          m.dataset.confirmed = body.room;
+          return `この部屋は${r.day === 1 ? '翌朝' : ''}${r.slot}にも予約があります（夜と翌朝を合わせて1室1枠）。それでも入れる場合は、もう一度「保存する」を押してください。`;
+        }
+        if (!r.ok) return FERR[r.error] || 'エラーが発生しました。';
+        F.msg = r.room ? `${fName(s)}の${r.name}様に、${r.room}号室を入れました。` : `${fName(s)}の${r.name}様の部屋番号を外しました。`; F.msgOk = true;
+        frontLoad({ fresh: true });
+      }, '保存する');
   }
   if (act === 'cancel') {
     modal(`<h3>予約の取消</h3><p style="margin:0;font-size:16px;line-height:1.7">宿泊日 ${fmtDate(d.date, 'ja')}　${fName(s)}<br>${esc(s.room ? s.room + '号室 ' : '')}${esc(s.name)} 様（${esc(SRC[s.src] || s.src)}）</p>
