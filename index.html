@@ -116,6 +116,11 @@ body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:no
 .kana{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%}
 .kana button{height:52px;font-size:27px;font-weight:500}
 .kana .blank{visibility:hidden}
+.kbhint{font-size:22px;font-weight:700;color:#5E574C;white-space:nowrap}
+.idlenote{white-space:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:#F4EFE6;color:#1C1B19;border:3px solid var(--gold);border-radius:18px;padding:26px 40px;font-size:26px;font-weight:700;text-align:center;line-height:1.5;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:noteIn .25s ease-out;transition:opacity .4s}
+.idlenote small{display:block;font-size:16px;font-weight:500;color:#5E574C;margin-top:4px}
+.idlenote.out{opacity:0}
+@keyframes noteIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
 .kbar{display:flex;gap:44px;width:100%;justify-content:center;align-items:center}
 .kbar .kgrp{display:flex;gap:8px}
 .kbar .mk{font-size:34px;font-weight:700;min-width:84px;padding:0 10px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -280,7 +285,8 @@ const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby39SyRm9OTKFyvVxR9dZuseGg4JTgZ_6GR1v-e4p4K6dIMVPA5juVNAka0-T9CkAvTXg/exec',
   POLL_MS: 30000,        // 空き状況の自動更新（30秒）
   DONE_RESET_SEC: 10,    // 予約完了画面から最初の画面へ戻るまで（タブレット）
-  IDLE_RESET_SEC: 60,    // 入力途中で放置されたとき最初の画面へ戻るまで（タブレット）
+  IDLE_RESET_SEC: 120,   // 入力途中で放置されたとき最初の画面へ戻るまで（タブレット）
+  IDLE_NOTICE_SEC: 4,    // 自動で戻ったときの案内を出しておく時間
   SLOT_MINUTES: 45,
 };
 
@@ -294,7 +300,7 @@ const T = {
     mornThis: '今朝 ', mornNext: '明日の朝 ',
     slotText: (s, e) => `${s}から（45分）`, slotShort: (s, e) => `${s}から`,
     steps: ['お部屋番号', 'お名前', '確認'],
-    qRoom: 'お部屋番号を押してください', qName: 'お名前（名字）を押してください', qNamePhone: 'お名前（名字）',
+    qRoom: 'お部屋番号を押してください', qName: 'お名前（名字）を入力してください', kbHintKana: 'ひらがなで', kbHintAbc: 'ローマ字で', qNamePhone: 'お名前（名字）',
     roomPh: '例：302', namePh: '', namePhPhone: '名字をご入力ください', clear: '消す', del: '1文字消す',
     kana: 'あいう', abc: 'ABC', daku: '゛', handaku: '゜', small: '小',
     back: '戻る', next: '次へ', redo: 'やり直す', yes: 'はい、予約する',
@@ -327,7 +333,7 @@ const T = {
     mornThis: 'This morning ', mornNext: 'Tomorrow ',
     slotText: (s, e) => `${s} – ${e}`, slotShort: (s, e) => `${s} – ${e}`,
     steps: ['Room', 'Name', 'Confirm'],
-    qRoom: 'Enter your room number', qName: 'Enter your last name', qNamePhone: 'Last name',
+    qRoom: 'Enter your room number', qName: 'Enter your last name', kbHintKana: 'in hiragana', kbHintAbc: 'in letters (A–Z)', qNamePhone: 'Last name',
     roomPh: 'e.g. 302', namePh: '', namePhPhone: 'Your last name', clear: 'Clear', del: 'Delete',
     kana: 'あいう', abc: 'ABC', daku: '゛', handaku: '゜', small: '小',
     back: 'Back', next: 'Next', redo: 'Change', yes: 'Yes, book it',
@@ -359,6 +365,7 @@ const SRC = { tripla: '公式HP', tablet: 'タブレット', phone: 'スマホ',
 const q = new URLSearchParams(location.search);
 const MODE = q.get('m') === 'tablet' ? 'tablet' : q.get('m') === 'front' ? 'front' : 'phone';
 const DEMO = !CONFIG.API_URL || q.get('demo') === '1';
+if (DEMO && q.get('idle')) CONFIG.IDLE_RESET_SEC = +q.get('idle');  // デモ確認用：?idle=3 で放置時間を短くする
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const endOf = s => { const [h, m] = s.split(':').map(Number); const t = h * 60 + m + CONFIG.SLOT_MINUTES; return `${Math.floor(t / 60)}:${('0' + t % 60).slice(-2)}`; };
@@ -631,7 +638,8 @@ function flowHtml() {
     return `${flowHead()}
       <div class="flow-body" style="justify-content:flex-start;gap:10px">
         <div style="display:flex;align-items:center;gap:24px"><div class="q">${esc(t.qName)}</div>
-          <div class="disp ${G.name ? '' : 'ph'}" id="disp" role="textbox" aria-label="${esc(t.qName)}" style="min-width:380px">${esc(G.name || t.namePh)}</div></div>
+          <div class="disp ${G.name ? '' : 'ph'}" id="disp" role="textbox" aria-label="${esc(t.qName)}" style="min-width:380px">${esc(G.name || t.namePh)}</div>
+          <div class="kbhint">（${esc(G.kb === 'abc' ? t.kbHintAbc : t.kbHintKana)}）</div></div>
         ${keyboardHtml()}${kbarHtml()}
         <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
       </div>
@@ -674,6 +682,7 @@ function renderGuest() {
           <div class="helpbig">${ICON_BELL}<div>${esc(t.help)}<small>${esc(t.note)}</small></div></div>
           <div class="mini"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="pre">${esc(t.qrTitle)}</div></div>
         </div></div></main>`}
+      ${G.idleNotice ? `<div class="idlenote" role="status">入力がなかったため、<br>はじめの画面に戻りました。<small>No input for a while, so we returned to the start screen.</small></div>` : ''}
     </div></div>`;
     fitStage(); if (!inFlow) drawQr();
   } else {
@@ -805,10 +814,22 @@ function startDone() {
 }
 function clearDone() { if (G.timer) { clearInterval(G.timer); G.timer = null; } }
 function goHome() { clearDone(); G.step = 'list'; G.sel = null; G.done = null; G.err = ''; G.room = ''; G.name = ''; G.busy = false; if (MODE === 'tablet') G.lang = 'ja'; renderGuest(); }
+// 放置で最初の画面へ戻ったことを、数秒だけ知らせる（画面を触れば消える）
+function showIdleNotice() {
+  G.idleNotice = true;
+  clearTimeout(G.idleNoticeT);
+  G.idleNoticeT = setTimeout(hideIdleNotice, CONFIG.IDLE_NOTICE_SEC * 1000);
+}
+function hideIdleNotice() {
+  if (!G.idleNotice) return;
+  G.idleNotice = false; clearTimeout(G.idleNoticeT);
+  const n = document.querySelector('.idlenote'); if (n) { n.classList.add('out'); setTimeout(() => n.remove(), 400); }
+}
+document.addEventListener('pointerdown', hideIdleNotice, true);
 function touch() {
   if (MODE !== 'tablet') return;
   if (G.idle) clearTimeout(G.idle);
-  G.idle = setTimeout(() => { if (G.step !== 'list' && G.step !== 'done') goHome(); else if (G.lang !== 'ja' && G.step === 'list') { G.lang = 'ja'; renderGuest(); } }, CONFIG.IDLE_RESET_SEC * 1000);
+  G.idle = setTimeout(() => { if (G.step !== 'list' && G.step !== 'done') { showIdleNotice(); goHome(); } else if (G.lang !== 'ja' && G.step === 'list') { G.lang = 'ja'; renderGuest(); } }, CONFIG.IDLE_RESET_SEC * 1000);
 }
 function fitStage() {
   const st = $('stage'); if (!st) return;
