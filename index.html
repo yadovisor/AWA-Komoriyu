@@ -20,13 +20,6 @@ button:disabled{cursor:default}
 /* 共通パーツ */
 .brand{font-size:15px;letter-spacing:.3em;color:var(--gold)}
 .lang{border:1.5px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-.slot{border-radius:14px;display:flex;align-items:center;justify-content:space-between;text-align:left;border:2px solid #8C7448;background:var(--ink2);color:var(--txt);width:100%}
-.slot .t{font-family:'Shippori Mincho B1',serif;font-weight:700}
-.slot .t i{font-style:normal;font-weight:500;color:#CFC7B8;font-family:'Zen Kaku Gothic New',sans-serif}
-.slot .s{font-weight:700;color:var(--gold)}
-.slot:active:not(:disabled){background:#3A342A}
-.slot.sel{background:var(--gold);border-color:var(--gold);color:var(--ink)}.slot.sel .t i,.slot.sel .s{color:var(--ink)}
-.slot.off{background:var(--ink3);border-color:var(--ink3);color:#8F887C}.slot.off .t i,.slot.off .s{color:#8F887C;font-weight:500}
 .panel{background:var(--paper);color:var(--ink);border-radius:18px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:15px;font-weight:700}
@@ -43,62 +36,102 @@ button:disabled{cursor:default}
 body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1194px;height:834px;transform-origin:center center}
 .tb{width:1194px;height:834px;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
-.tb header{height:110px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.tb h1{margin:6px 0 0;font-weight:700;font-size:34px;letter-spacing:.12em}
+.tb header{height:104px;flex-shrink:0;padding:0 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.tb h1{margin:4px 0 0;font-weight:700;font-size:34px;letter-spacing:.12em}
 .tb h1 small{font-family:'Zen Kaku Gothic New',sans-serif;font-size:15px;font-weight:500;letter-spacing:.2em;color:var(--mute);margin-left:14px}
-.tb .hr{display:flex;align-items:center;gap:28px}
+.tb .hr{display:flex;align-items:center;gap:26px}
 .tb .today{text-align:right}.tb .today .l{font-size:14px;color:var(--mute);letter-spacing:.15em}.tb .today .d{font-size:26px;font-weight:500}
-.tb .lang{height:56px;padding:0 24px;font-size:20px}
-.tb .body{flex:1;display:flex;min-height:0}
-.tb .left{flex:1;padding:24px 28px 24px 40px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.tb h2{margin:0;font-size:24px;font-weight:500;letter-spacing:.08em}
-.tb .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.tb .slot{height:94px;padding:0 18px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
-.tb .slot .t{font-size:36px;line-height:1}.tb .slot .t i{display:none}.tb .slot .s{font-size:18px}
+.tb .lang{height:62px;padding:0 28px;font-size:23px;border-width:2px}
+.tb main{flex:1;min-height:0;padding:16px 36px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .sec{display:flex;align-items:baseline;gap:14px}
-.sec .m{font-size:15px;color:var(--mute)}
-.tb .sec{margin-top:4px}
-.ph .sec{margin:22px 0 0}.ph .sec h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.06em}
-.tb .note{margin:auto 0 0;font-size:15px;color:var(--mute);line-height:1.6}
-.tb aside{width:400px;flex-shrink:0;padding:24px 40px 24px 0;display:flex;flex-direction:column;gap:14px}
-.tb .panel{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-height:0}
-.tb .big{font-size:24px;font-weight:700;line-height:1.5}
-.tb .sub{font-size:16px;color:#4A443B;line-height:1.6}
-.tb .fh{display:flex;justify-content:space-between;align-items:baseline}
-.tb .fh .tm{font-size:26px;font-weight:700}
-.tb .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tb .box{height:60px;font-size:26px}
-.tb input.box{font-size:24px}
-.tb .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tb .keys button{height:50px;border:1px solid #D8D0C0;border-radius:10px;background:#fff;color:var(--ink);font-size:24px;font-weight:500}
-.tb .keys button:active{background:#EDE6D8}
-.tb .acts{display:flex;gap:8px;margin-top:auto}
-.tb .btn-sub{width:100px;height:62px;font-size:18px}
-.tb .btn-ok{flex:1;height:62px;font-size:22px}
-.tb .err{font-size:15px}
-.tb .qr{background:#26241F;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:18px}
-.tb .qrbox{width:112px;height:112px;flex-shrink:0;background:#fff;border-radius:8px;display:grid;place-items:center;padding:6px}
-.tb .qt{font-size:16px;font-weight:700;color:var(--gold)}.tb .qd{font-size:15px;line-height:1.6;color:#E4DDD0}
+.sec h2{margin:0;font-weight:700;letter-spacing:.06em}
+.sec .m{font-size:16px;color:var(--mute)}
+.tb .sec h2{font-size:26px}
+.tb .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.banner{background:#3A2F1E;border:2px solid var(--gold);color:#F3E3C3;border-radius:14px;padding:12px 20px;font-size:22px;font-weight:700;text-align:center}
+/* 予約表のカード：押せる枠＝金の枠線と塗りボタン／予約済み＝点線・斜線・×マーク */
+.card{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;color:var(--txt);width:100%;min-height:122px;font-family:inherit}
+.card .tm{font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:42px;line-height:1}
+.card .tm i{font-style:normal;font-family:'Zen Kaku Gothic New',sans-serif;font-size:16px;font-weight:500;color:#CFC7B8;margin-left:8px}
+.card.free{background:var(--ink2);border:3px solid var(--gold)}
+.card.free .pill{display:block;background:var(--gold);color:var(--ink);border-radius:999px;text-align:center;font-weight:700;font-size:19px;padding:10px 6px;letter-spacing:.04em}
+.card.free:active{transform:scale(.97);background:#3A342A}
+.card.free.checking .pill{background:#8C7448}
+.card.booked{background:repeating-linear-gradient(135deg,#1E1D1A 0 12px,#23211E 12px 24px);border:3px dashed #5E584E;color:#857E72}
+.card.booked .tm{color:#857E72}.card.booked .tm i{color:#857E72}
+.card .bk{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;color:#A39B8C}
+.card .who{font-size:21px;color:#D8D0C2;font-weight:500}
+.card.wait{background:var(--ink2);border:3px solid #4A463F}
+.card.wait .pill{display:block;background:#3A3732;color:#BDB5A6;border-radius:999px;text-align:center;font-weight:700;font-size:17px;padding:10px 6px}
+.card.mine{background:#2B2418;border:3px solid #F0D9A8}
+.card.mine .bk{color:#F0D9A8}
+.tb footer{height:100px;flex-shrink:0;padding:0 36px;display:flex;align-items:center;gap:24px;border-top:1px solid var(--line)}
+.tb .help{font-size:23px;font-weight:700;display:flex;align-items:center;gap:10px}
+.tb .fnote{font-size:15px;color:var(--mute);line-height:1.5;margin-top:4px}
+.tb .qr{display:flex;align-items:center;gap:12px;margin-left:auto}
+.tb .qrbox{width:82px;height:82px;flex-shrink:0;background:#fff;border-radius:6px;display:grid;place-items:center;padding:4px}
+.tb .qt{font-size:15px;font-weight:700;color:var(--gold);line-height:1.5;width:150px}
+/* 入力の流れ（タブレット） */
+.flow{flex:1;min-height:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:18px 36px 22px;gap:12px}
+.flow-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.slotbig{font-family:'Shippori Mincho B1',serif;font-size:34px;font-weight:700}
+.steps{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.steps li{padding:8px 16px;border-radius:999px;background:#E4DDD0;color:#5E574C;font-size:17px;font-weight:700}
+.steps li.on{background:var(--ink);color:var(--paper)}
+.flow-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.q{font-size:30px;font-weight:700;text-align:center}
+.disp{height:88px;min-width:340px;border:3px solid var(--gold2);border-radius:14px;background:#fff;font-size:50px;display:flex;align-items:center;justify-content:center;letter-spacing:.12em;padding:0 24px;color:var(--ink)}
+.disp.ph{color:#8A8276;font-size:26px;letter-spacing:0}
+.pad{display:grid;grid-template-columns:repeat(3,120px);gap:10px}
+.pad button,.kana button,.kbar button{background:#fff;color:var(--ink);border:2px solid #CFC6B5;border-radius:12px;font-weight:700}
+.pad button{height:74px;font-size:34px}
+.pad button.sm{font-size:20px}
+.pad button:active,.kana button:active,.kbar button:active{background:var(--gold)}
+.kana{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%}
+.kana button{height:52px;font-size:27px;font-weight:500}
+.kana .blank{visibility:hidden}
+.kbar{display:flex;gap:8px;width:100%;justify-content:center}
+.kbar button{height:52px;padding:0 18px;font-size:19px}
+.kbar .tog.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ferr{color:var(--red);font-weight:700;font-size:21px;min-height:28px;text-align:center;line-height:1.4}
+.flow-acts{display:flex;justify-content:space-between;gap:16px}
+.flow-acts button{height:76px;border-radius:14px;font-weight:700}
+.flow-acts .back{width:230px;font-size:24px;border:2px solid #8C8476;background:transparent;color:#3D3830}
+.flow-acts .next{flex:1;max-width:560px;font-size:28px;border:none;background:var(--ink);color:var(--paper);letter-spacing:.1em}
+.flow-acts .next:disabled{background:#B9B1A3;color:#F3EEE4}
+.flow-acts button:active{transform:scale(.98)}
+.confirm{background:#fff;border:3px solid var(--gold2);border-radius:18px;padding:24px 48px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.confirm .l1{font-family:'Shippori Mincho B1',serif;font-size:38px;font-weight:700}
+.confirm .l2{font-size:40px;font-weight:700}
 /* ========== スマホ ========== */
 body.phone{background:var(--ink)}
-.ph{max-width:560px;margin:0 auto;padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
-.ph header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ph{max-width:560px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.ph header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .ph h1{margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:.1em}
-.ph .lang{height:44px;padding:0 16px;font-size:16px;flex-shrink:0}
-.ph .date{margin:16px 0 4px;font-size:18px;color:#E4DDD0}
-.ph .info{background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:17px;line-height:1.6;margin:12px 0}
-.ph .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.ph .slot{min-height:76px;padding:12px 18px}
-.ph .slot .t{font-size:28px}.ph .slot .t i{font-size:16px;margin-left:6px}.ph .slot .s{font-size:18px}
-.ph .panel{padding:22px 18px;margin-top:14px;display:flex;flex-direction:column;gap:16px}
-.ph .box{height:60px;font-size:24px}
-.ph .tm{font-size:26px;font-weight:700}
-.ph .btn-ok{height:62px;font-size:21px;width:100%}
-.ph .btn-sub{height:54px;font-size:17px;width:100%}
-.ph .big{font-size:24px;font-weight:700;line-height:1.5}
-.ph .sub{font-size:17px;color:#4A443B;line-height:1.7}
-.ph .err{font-size:16px}
+.ph .lang{height:48px;padding:0 16px;font-size:17px;flex-shrink:0;border-width:2px}
+.ph .date{margin:14px 0 4px;font-size:18px;color:#E4DDD0}
+.ph .banner{font-size:18px;margin-top:12px}
+.ph .sec{margin:22px 0 10px}.ph .sec h2{font-size:21px}
+.ph .list{display:flex;flex-direction:column;gap:10px}
+.ph .card{flex-direction:row;align-items:center;min-height:84px;padding:12px 16px}
+.ph .card .tm{font-size:34px}
+.ph .card .tm i{display:none}
+.ph .card .pill{flex:0 0 auto;white-space:nowrap;font-size:16px;padding:12px 16px}
+.ph .card .bk{font-size:17px}
+.ph .mynote{background:#2B2418;border:2px solid #F0D9A8;color:#F0D9A8;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.6;margin-top:12px}
+.ph .flowp{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px 18px;margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.ph .slotbig{font-size:26px}
+.ph .field label{font-size:17px}
+.ph .box{height:62px;font-size:26px}
+.ph .acts{display:flex;flex-direction:column-reverse;gap:10px}
+.ph .acts button{height:62px;border-radius:12px;font-size:20px;font-weight:700}
+.ph .acts .back{border:2px solid #8C8476;background:transparent;color:#3D3830;font-size:18px}
+.ph .acts .next{border:none;background:var(--ink);color:var(--paper)}
+.ph .acts .next:disabled{background:#B9B1A3}
+.ph .confirm{padding:18px 14px}.ph .confirm .l1{font-size:26px}.ph .confirm .l2{font-size:28px}
+.ph .ferr{font-size:17px}
 .ph .note{font-size:15px;color:var(--mute);line-height:1.7;margin-top:18px}
+.ph .help{font-size:17px;font-weight:700;margin-top:14px;line-height:1.6}
 /* ========== フロント ========== */
 body.front{background:#F6F3EC;color:var(--ink)}
 .fr{max-width:1100px;margin:0 auto;padding:24px}
@@ -141,7 +174,7 @@ body.front{background:#F6F3EC;color:var(--ink)}
 /* ============================================================
  * 設定：GASのウェブアプリURL（…/exec）を API_URL に貼る
  * 空欄のとき、または URLに ?demo=1 を付けたときは、デモ（保存されない）で動く
- * 開き方：タブレット …/?m=tablet　スマホ …/　フロント …/?m=front
+ * 開き方：タブレット …/?m=tablet&key=合言葉（setupTabletで表示）　スマホ …/　フロント …/?m=front
  * ============================================================ */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby39SyRm9OTKFyvVxR9dZuseGg4JTgZ_6GR1v-e4p4K6dIMVPA5juVNAka0-T9CkAvTXg/exec',
@@ -154,53 +187,61 @@ const CONFIG = {
 const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
-    free: '空き ›', freeShort: '空き', booked: '予約済み', past: '終了', notyet: '受付前', selected: '選択中',
-    slotLabel: (s, e) => `${s}<i>から45分</i>`, slotText: (s, e) => `${s}から（45分）`,
+    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', booked: '予約済み', mine: 'あなたのご予約',
+    waitPill: t => `${t}から受付`, who: n => `${n} 様`,
     secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
-    mornThis: '今朝 ', mornNext: '明日の朝 ', each45: '各45分',
-    guide: 'ご希望の時間を\nタップしてください', guidePh: 'ご希望の時間をお選びください',
-    room: 'お部屋番号', name: 'お名前（名字）', roomPh: '例：302', namePh: '例：竹屋',
-    back: '戻る', confirm: '予約する', clear: '消去', del: '1文字消す',
-    done: 'ご予約を承りました', doneLine: (label, r, n) => `${label}から\n${r}号室　${n}様`,
-    doneSub: 'お時間になりましたら\n直接お越しください。', home: '最初の画面に戻る',
-    countdown: n => `${n}秒後に最初の画面に戻ります`,
-    qrTitle: 'スマホでも予約できます', qrText: 'お部屋から空き状況の確認・ご予約ができます。',
-    note: '※ ご予約は今夜と明日の朝を合わせて、1室1枠（45分）までです。予約表にお名前は表示されません。',
-    front: 'ご予約はスマホ、タブレット、またはフロントにて承ります。',
-    notOpen: t => `ご予約の受付は\n${t}からです`, notOpenSub: 'それまでは、フロントにお申し付けください。',
-    noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…',
+    mornThis: '今朝 ', mornNext: '明日の朝 ',
+    slotText: (s, e) => `${s}から（45分）`, slotShort: (s, e) => `${s}から`,
+    steps: ['お部屋番号', 'お名前', '確認'],
+    qRoom: 'お部屋番号を押してください', qName: 'お名前（名字）を押してください', qNamePhone: 'お名前（名字）',
+    roomPh: '例：302', namePh: '例：たけや', clear: '消す', clearAll: '全部消す', del: '1文字消す',
+    kana: 'あいう', abc: 'ABC', daku: '゛ てんてん', handaku: '゜ まる', small: '小さい字',
+    back: '戻る', next: '次へ', redo: 'やり直す', yes: 'はい、予約する',
+    qConfirm: 'この内容で予約しますか？', room: n => `${n}号室`,
+    done: 'ご予約を承りました', doneSub: 'お時間になりましたら、直接お越しください。',
+    doneShown: '予約表にお名前が表示されます。', donePhone: 'この画面を写真に撮っておくと安心です。',
+    home: '最初の画面に戻る', countdown: n => `${n}秒後に最初の画面に戻ります`,
+    help: 'わからないときは、フロントへお声がけください',
+    note: '※ ご予約は今夜と明日の朝を合わせて、1室1枠（45分）までです。',
+    qrTitle: 'スマホでも\n予約できます',
+    notOpen: t => `ご予約の受付は ${t} からです。それまではフロントにお申し付けください。`,
+    noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…', checking: '確認しています…',
+    myBooking: (label, room) => `あなたのご予約：${label}（${room}号室）`,
     e: {
       taken: 'この時間は、ほかのお客様が先にご予約されました。別の時間をお選びください。',
       room_dup: s => `このお部屋は、すでに${s}からご予約済みです。ご予約は今夜と明日の朝を合わせて1室1枠までです。`,
-      closed: 'この時間は受付していません。',
       bad_room: 'お部屋番号をご確認ください。', bad_name: 'お名前（名字）を入力してください。',
-      not_open: 'まだ受付時間前です。', past: 'この時間は受付を終了しました。',
+      not_open: 'まだ受付時間前です。', past: 'この時間は受付を終了しました。', closed: 'この時間は受付していません。',
       other: 'うまく送信できませんでした。もう一度お試しいただくか、フロントにお申し付けください。',
     },
   },
   en: {
     title: 'Private Bath Booking', sub: 'KOMORIYU', brand: 'AWA NISHIIZU', today: 'TODAY', todayEn: '',
-    free: 'Available ›', freeShort: 'Available', booked: 'Booked', past: 'Closed', notyet: 'Not yet', selected: 'Selected',
-    slotLabel: (s, e) => `${s}<i>– ${e}</i>`, slotText: (s, e) => `${s} – ${e}`,
+    each45: '45 min each', from45: '45 min', bookThis: 'Book this time', booked: 'Booked', mine: 'Your booking',
+    waitPill: t => `Opens at ${t}`, who: n => n,
     secEve: (dt, isToday) => isToday ? `Tonight · ${dt}` : `Evening · ${dt}`, secMorn: (dt, isToday) => isToday ? `This morning · ${dt}` : `Tomorrow morning · ${dt}`,
-    mornThis: 'This morning ', mornNext: 'Tomorrow ', each45: '45 min each',
-    guide: 'Tap a time\nto book', guidePh: 'Please choose a time',
-    room: 'Room No.', name: 'Last name', roomPh: 'e.g. 302', namePh: 'e.g. Smith',
-    back: 'Back', confirm: 'Book', clear: 'Clear', del: 'Delete',
-    done: 'Your booking is confirmed', doneLine: (label, r, n) => `${label}\nRoom ${r}　${n}`,
-    doneSub: 'Please come directly\nat your booked time.', home: 'Back to start',
-    countdown: n => `Returning to start in ${n} sec.`,
-    qrTitle: 'Book on your phone', qrText: 'Check availability and book from your room.',
-    note: '* One 45-minute slot per room (tonight or tomorrow morning). Guest names are not shown.',
-    front: 'You can book on your phone, on this tablet, or at the front desk.',
-    notOpen: t => `Booking opens\nat ${t}`, notOpenSub: 'Until then, please ask at the front desk.',
-    noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…',
+    mornThis: 'This morning ', mornNext: 'Tomorrow ',
+    slotText: (s, e) => `${s} – ${e}`, slotShort: (s, e) => `${s} – ${e}`,
+    steps: ['Room', 'Name', 'Confirm'],
+    qRoom: 'Enter your room number', qName: 'Enter your last name', qNamePhone: 'Last name',
+    roomPh: 'e.g. 302', namePh: 'e.g. SMITH', clear: 'Clear', clearAll: 'Clear all', del: 'Delete',
+    kana: 'あいう', abc: 'ABC', daku: '゛', handaku: '゜', small: '小',
+    back: 'Back', next: 'Next', redo: 'Change', yes: 'Yes, book it',
+    qConfirm: 'Book with these details?', room: n => `Room ${n}`,
+    done: 'Your booking is confirmed', doneSub: 'Please come directly at your booked time.',
+    doneShown: 'Your name will be shown on the schedule.', donePhone: 'Taking a screenshot of this page may help.',
+    home: 'Back to start', countdown: n => `Returning to start in ${n} sec.`,
+    help: 'Need help? Please ask at the front desk.',
+    note: '* One 45-minute slot per room (tonight or tomorrow morning).',
+    qrTitle: 'You can also\nbook on your phone',
+    notOpen: t => `Booking opens at ${t}. Until then, please ask at the front desk.`,
+    noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…', checking: 'Checking…',
+    myBooking: (label, room) => `Your booking: ${label} (Room ${room})`,
     e: {
       taken: 'Sorry, this time was just booked by another guest. Please choose another time.',
       room_dup: s => `Your room already has a booking (${s}). One slot per room, tonight or tomorrow morning.`,
-      closed: 'This time is not available.',
       bad_room: 'Please check your room number.', bad_name: 'Please enter your last name.',
-      not_open: 'Booking has not opened yet.', past: 'This time is no longer available.',
+      not_open: 'Booking has not opened yet.', past: 'This time is no longer available.', closed: 'This time is not available.',
       other: 'Something went wrong. Please try again or ask at the front desk.',
     },
   },
@@ -221,8 +262,8 @@ const half = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode
 
 /* ---------------- API（デモ時は端末内のダミー） ---------------- */
 const api = DEMO ? demoApi() : {
-  async status(d, k) {
-    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k);
+  async status(d, k, tk) {
+    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk);
     const r = await fetch(CONFIG.API_URL + '?' + p.toString(), { cache: 'no-store' }); return r.json();
   },
   async auth(k) { const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({ a: 'auth', k }).toString()); return r.json(); },
@@ -248,7 +289,7 @@ function demoApi() {
   const inPat = (d, row) => d.day === 0 || PATS[row.pattern].indexOf(d.slot) !== -1;
   const wait = x => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(x))), 250));
   return {
-    async status(d, k) {
+    async status(d, k, tk) {
       const staff = k === PIN; const key = staff && d ? d : today; const row = rowOf(key);
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
       const slots = EVE.map(x => ({ slot: x, day: 0 })).concat(MORN.map(x => ({ slot: x, day: 1 }))).map(def => {
@@ -256,6 +297,7 @@ function demoApi() {
         const state = !inPat(def, row) ? 'closed' : abs(def) <= nowA ? 'past' : c ? 'booked' : 'free';
         const o = { slot: def.slot, day: def.day, end: endOf(def.slot), state };
         if (staff && c) { const over = c.name.indexOf('【要取消】') === 0; Object.assign(o, { room: c.room, name: over ? c.name.slice(5) : c.name, src: c.src, resNo: c.resNo || '', over }); }
+        else if (MODE === 'tablet' && c && state === 'booked') o.who = c.name.replace(/^【要取消】/, '').split(/[ 　]/)[0];
         return o;
       });
       return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: '14:00', open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed') });
@@ -299,190 +341,284 @@ function demoApi() {
 
 /* ============================================================
  * お客様向け（タブレット・スマホ）
+ *   タブレット：予約表 → ①部屋番号（数字ボタン）→ ②名字（あいうえお表）→ ③確認 → 完了
+ *   スマホ　　：予約表 → 部屋番号と名字（スマホの文字入力）→ 確認 → 完了
  * ============================================================ */
-const G = { lang: 'ja', checking: false, data: null, sel: null, room: '', name: '', view: 'list', err: '', busy: false, done: null, timer: null, idle: null, loadErr: false };
+const TK = MODE === 'tablet' ? (q.get('key') || '') : '';
+const G = { lang: 'ja', data: null, step: 'list', sel: null, room: '', name: '', kb: 'kana', err: '', busy: false, done: null, timer: null, idle: null, loadErr: false, checking: '' };
 const tt = () => T[G.lang];
 
 async function loadGuest() {
-  try { const d = await api.status(); if (d && d.ok) { G.data = d; G.loadErr = false; } else G.loadErr = true; }
+  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; G.loadErr = false; } else G.loadErr = true; }
   catch (e) { G.loadErr = true; }
-  renderGuest();
+  if (G.step === 'list' || G.step === 'done') renderGuest();
 }
 
 /* 枠の名前（翌朝の枠は「明日の朝 6:00」） */
 function mornPrefix(day) { const d = G.data, t = tt(); return day === 1 ? (d && d.morningDate === d.calToday ? t.mornThis : t.mornNext) : ''; }
-function slotName(s) { return mornPrefix(s.day) + tt().slotText(s.slot, s.end); }
-function shortName(s) { return mornPrefix(s.day) + (G.lang === 'ja' ? s.slot : `${s.slot} – ${s.end}`); }
+function slotName(s) { return mornPrefix(s.day) + tt().slotText(s.slot, s.end || endOf(s.slot)); }
+function shortName(s) { return mornPrefix(s.day) + tt().slotShort(s.slot, s.end || endOf(s.slot)); }
 function secTitle(day) {
   const d = G.data, t = tt();
   return day === 0 ? t.secEve(fmtDate(d.date, G.lang), d.date === d.calToday) : t.secMorn(fmtDate(d.morningDate, G.lang), d.morningDate === d.calToday);
 }
-/* 夜と翌朝に分けて並べる（すべて終了した側は表示しない） */
-function guestSections() {
-  if (!G.data) return '';
-  const t = tt();
-  const all = [0, 1].map(day => ({ day, list: G.data.slots.filter(s => s.day === day) })).filter(g => g.list.length);
-  const live = all.filter(g => g.list.some(s => s.state !== 'past'));
-  return (live.length ? live : all).map(g => `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
-    <div class="${MODE === 'tablet' ? 'grid' : 'list'}">${guestSlotBtns(g.list)}</div>`).join('');
-}
-function guestSlotBtns(list) {
-  return list.map(s => {
-    const t = tt();
-    const isSel = G.sel === s.slot && G.view === 'form';
-    let cls = 'slot', label = t.free, disabled = false;
-    if (isSel) { cls += ' sel'; label = t.selected; }
-    else if (s.state === 'booked') { cls += ' off'; label = t.booked; disabled = true; }
-    else if (s.state === 'past') { cls += ' off'; label = t.past; disabled = true; }
-    else if (s.state === 'notyet') { cls += ' off'; label = t.notyet; disabled = true; }
-    return `<button class="${cls}" data-slot="${s.slot}" ${disabled ? 'disabled' : ''} aria-label="${esc(slotName(s))} ${esc(label)}"><span class="t">${t.slotLabel(s.slot, s.end)}</span><span class="s">${esc(label)}</span></button>`;
-  }).join('');
+
+/* スマホ：この端末で予約した枠を覚えておく（名字は表示しないため） */
+function loadMine() { try { return JSON.parse(localStorage.getItem('komoriyu_mine') || 'null'); } catch (e) { return null; } }
+function saveMine(m) { try { localStorage.setItem('komoriyu_mine', JSON.stringify(m)); } catch (e) {} }
+function myBooking() {
+  if (MODE !== 'phone' || !G.data) return null;
+  const m = loadMine();
+  if (!m || m.date !== G.data.date) return null;
+  const s = G.data.slots.find(x => x.slot === m.slot);
+  return s && s.state === 'booked' ? m : null;
 }
 
-function guestPanel() {
-  const t = tt(), d = G.data;
-  if (!d) return `<div class="center" style="flex:1"><div class="sub">${G.loadErr ? esc(t.e.other) : esc(t.loading)}</div></div>`;
-  if (G.view === 'done' && G.done) {
-    return `<div class="center" style="flex:1;gap:14px">
-      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#8A6A35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
-      <div class="big mincho">${esc(t.done)}</div>
-      <div class="pre" style="font-size:20px;line-height:1.7;font-weight:500">${esc(t.doneLine(shortName(G.done), G.done.room, G.done.name))}</div>
-      <div class="sub pre">${esc(t.doneSub)}</div>
-      <button class="btn-sub" id="btnHome" style="height:54px;padding:0 26px;font-size:17px;width:auto">${esc(t.home)}</button>
-      ${MODE === 'tablet' ? `<div class="sub" id="countdown"></div>` : ''}
+const ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8l8 8M16 8l-8 8"/></svg>';
+const ICON_STAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>';
+const ICON_BELL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/></svg>';
+
+function cardHtml(s, mine) {
+  const t = tt(), tm = `<span class="tm">${s.slot}<i>${esc(G.lang === 'ja' ? t.from45 : '– ' + s.end)}</i></span>`;
+  if (mine && s.slot === mine.slot) return `<div class="card mine" role="img" aria-label="${esc(slotName(s))} ${esc(t.mine)}">${tm}<span class="bk">${ICON_STAR}${esc(t.mine)}</span></div>`;
+  if (s.state === 'booked') return `<div class="card booked" role="img" aria-label="${esc(slotName(s))} ${esc(t.booked)}">${tm}<span><span class="bk">${ICON_X}${esc(t.booked)}</span>${s.who ? `<span class="who">${esc(t.who(s.who))}</span>` : ''}</span></div>`;
+  if (s.state === 'notyet') return `<div class="card wait" role="img" aria-label="${esc(slotName(s))}">${tm}<span class="pill">${esc(t.waitPill(G.data.openTime))}</span></div>`;
+  const chk = G.checking === s.slot;
+  return `<button class="card free${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.bookThis)}">${tm}<span class="pill">${esc(chk ? t.checking : t.bookThis)}</span></button>`;
+}
+
+/* 夜と翌朝に分けて並べる。終わった枠は出さない */
+function guestSections() {
+  const d = G.data, t = tt();
+  if (!d) return `<div class="banner">${esc(G.loadErr ? t.e.other : t.loading)}</div>`;
+  const mine = myBooking();
+  const groups = [0, 1].map(day => ({ day, list: d.slots.filter(s => s.day === day && s.state !== 'past') })).filter(g => g.list.length);
+  let html = '';
+  if (!d.open) html += `<div class="banner">${esc(t.notOpen(d.openTime))}</div>`;
+  if (mine) html += `<div class="mynote">${esc(t.myBooking(shortName(mine), mine.room))}</div>`;
+  if (!groups.length) return html + `<div class="banner">${esc(t.noneLeft)}</div>`;
+  return html + groups.map(g => `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
+    <div class="${MODE === 'tablet' ? 'grid' : 'list'}">${g.list.map(s => cardHtml(s, mine)).join('')}</div>`).join('');
+}
+
+/* ---------- あいうえお表・ABC ---------- */
+const KANA_ROWS = [
+  'あかさたなはまやらわ', 'いきしちにひみ　り　', 'うくすつぬふむゆるを', 'えけせてねへめ　れー', 'おこそとのほもよろん',
+];
+const ABC_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+const DAKU = { か: 'が', き: 'ぎ', く: 'ぐ', け: 'げ', こ: 'ご', さ: 'ざ', し: 'じ', す: 'ず', せ: 'ぜ', そ: 'ぞ', た: 'だ', ち: 'ぢ', つ: 'づ', て: 'で', と: 'ど', は: 'ば', ひ: 'び', ふ: 'ぶ', へ: 'べ', ほ: 'ぼ', う: 'ゔ' };
+const HANDAKU = { は: 'ぱ', ひ: 'ぴ', ふ: 'ぷ', へ: 'ぺ', ほ: 'ぽ' };
+const SMALL = { あ: 'ぁ', い: 'ぃ', う: 'ぅ', え: 'ぇ', お: 'ぉ', つ: 'っ', や: 'ゃ', ゆ: 'ゅ', よ: 'ょ', わ: 'ゎ' };
+function toggleMark(map) {
+  const last = G.name.slice(-1); if (!last) return;
+  const inv = {}; Object.keys(map).forEach(k => inv[map[k]] = k);
+  // 濁点→半濁点などの付け替えにも対応するため、いったん元の字に戻してから付ける
+  const base = Object.keys(DAKU).find(k => DAKU[k] === last) || Object.keys(HANDAKU).find(k => HANDAKU[k] === last) || last;
+  const next = inv[last] ? inv[last] : (map[base] || last);
+  G.name = G.name.slice(0, -1) + next;
+}
+function keyboardHtml() {
+  const t = tt();
+  if (G.kb === 'abc') {
+    return `<div class="kana" style="grid-template-columns:repeat(10,minmax(0,1fr))">${ABC_ROWS.map(r => r.split('').map(c => `<button data-ch="${c}">${c}</button>`).join('') + '<span class="blank"></span>'.repeat(10 - r.length)).join('')}</div>`;
+  }
+  return `<div class="kana">${KANA_ROWS.map(r => r.split('').map(c => c === '　' ? '<span class="blank"></span>' : `<button data-ch="${c}">${c}</button>`).join('')).join('')}</div>`;
+}
+function kbarHtml() {
+  const t = tt();
+  return `<div class="kbar">
+    <button class="tog ${G.kb === 'kana' ? 'on' : ''}" data-kb="kana">${t.kana}</button><button class="tog ${G.kb === 'abc' ? 'on' : ''}" data-kb="abc">${t.abc}</button>
+    ${G.kb === 'kana' ? `<button data-mark="daku" aria-label="濁点">${t.daku}</button><button data-mark="handaku" aria-label="半濁点">${t.handaku}</button><button data-mark="small" aria-label="小さい文字">${t.small}</button>` : ''}
+    <button data-ch="DEL">${esc(t.del)}</button><button data-ch="CLR">${esc(t.clearAll)}</button></div>`;
+}
+
+/* ---------- 入力の流れ ---------- */
+function stepIndex() { return { room: 0, name: 1, form: 0, confirm: 2 }[G.step]; }
+function flowHead() {
+  const t = tt(), s = selSlot();
+  const i = stepIndex();
+  return `<div class="flow-top"><div class="slotbig">${esc(slotName(s))}</div>
+    ${MODE === 'tablet' ? `<ol class="steps">${t.steps.map((x, k) => `<li class="${k === i ? 'on' : ''}">${k + 1}. ${esc(x)}</li>`).join('')}</ol>` : ''}</div>`;
+}
+function selSlot() { return G.data.slots.find(x => x.slot === G.sel) || { slot: G.sel, day: 0, end: endOf(G.sel) }; }
+function nameValue() { return G.name.replace(/[\s　]+/g, ''); }
+
+function flowHtml() {
+  const t = tt();
+  if (G.step === 'done' && G.done) {
+    return `<div class="flow-body" style="gap:16px">
+      <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#8A6A35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+      <div class="q mincho" style="font-size:${MODE === 'tablet' ? 40 : 28}px">${esc(t.done)}</div>
+      <div class="confirm"><div class="l1">${esc(slotName(G.done))}</div><div class="l2">${esc(t.room(G.done.room))}　${esc(t.who(G.done.name))}</div></div>
+      <div class="q" style="font-size:${MODE === 'tablet' ? 24 : 18}px;font-weight:500">${esc(t.doneSub)}<br>${esc(MODE === 'tablet' ? t.doneShown : t.donePhone)}</div>
+      <div class="flow-acts" style="justify-content:center;width:100%"><button class="back" id="btnHome" style="width:auto;padding:0 32px">${esc(t.home)}</button></div>
+      ${MODE === 'tablet' ? '<div class="ferr" id="countdown" style="color:#5E574C;font-weight:500"></div>' : ''}
     </div>`;
   }
-  if (G.view === 'form' && G.sel) {
-    const s = d.slots.find(x => x.slot === G.sel);
-    const roomBox = MODE === 'tablet'
-      ? `<div class="box focus ${G.room ? '' : 'ph'}" id="room" role="textbox" aria-label="${esc(t.room)}" style="letter-spacing:.2em">${esc(G.room || t.roomPh)}</div>`
-      : `<input class="box" id="room" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t.roomPh)}" value="${esc(G.room)}" style="letter-spacing:.2em">`;
-    const keys = MODE === 'tablet' ? `<div class="keys">${['1','2','3','4','5','6','7','8','9','C','0','←'].map(k =>
-      `<button data-key="${k}" aria-label="${k === 'C' ? esc(t.clear) : k === '←' ? esc(t.del) : k}">${k === 'C' ? esc(t.clear) : k}</button>`).join('')}</div>` : '';
-    const fields = `<div class="${MODE === 'tablet' ? 'fields' : ''}" style="${MODE === 'tablet' ? '' : 'display:flex;flex-direction:column;gap:14px'}">
-        <div class="field"><label for="room">${esc(t.room)}</label>${roomBox}</div>
-        <div class="field"><label for="name">${esc(t.name)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePh)}" value="${esc(G.name)}"></div>
-      </div>`;
-    return `<div class="fh" style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;color:#4A443B">${esc(t.title.replace('　ご予約', ''))}</span><span class="tm mincho">${esc(slotName(s))}</span></div>
-      ${fields}${keys}
-      <div class="err" id="err" role="alert">${esc(G.err)}</div>
-      <div class="acts" style="display:flex;gap:8px;${MODE === 'tablet' ? 'margin-top:auto' : 'flex-direction:column-reverse'}">
-        <button class="btn-sub" id="btnBack">${esc(t.back)}</button>
-        <button class="btn-ok" id="btnOk" ${G.busy || !G.room || !G.name.trim() ? 'disabled' : ''}>${G.busy ? '…' : esc(t.confirm)}</button>
-      </div>`;
+  if (G.step === 'room') {
+    return `${flowHead()}
+      <div class="flow-body" style="flex-direction:row;gap:56px">
+        <div style="display:flex;flex-direction:column;gap:18px;align-items:center"><div class="q">${esc(t.qRoom)}</div>
+          <div class="disp ${G.room ? '' : 'ph'}" id="disp" role="textbox" aria-label="${esc(t.qRoom)}">${esc(G.room || t.roomPh)}</div>
+          <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div></div>
+        <div class="pad">${['1','2','3','4','5','6','7','8','9','C','0','←'].map(k => `<button data-key="${k}" class="${k === 'C' || k === '←' ? 'sm' : ''}" aria-label="${k === 'C' ? esc(t.clear) : k === '←' ? esc(t.del) : k}">${k === 'C' ? esc(t.clear) : k === '←' ? '←' : k}</button>`).join('')}</div>
+      </div>
+      <div class="flow-acts"><button class="back" id="btnBack">${esc(t.back)}</button><button class="next" id="btnNext" ${G.room ? '' : 'disabled'}>${esc(t.next)}</button></div>`;
   }
-  if (!d.open) {
-    return `<div class="center" style="flex:1;gap:14px"><div class="big mincho pre">${esc(t.notOpen(d.openTime))}</div><div class="sub">${esc(t.notOpenSub)}</div></div>`;
+  if (G.step === 'name') {
+    return `${flowHead()}
+      <div class="flow-body" style="justify-content:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;gap:24px"><div class="q">${esc(t.qName)}</div>
+          <div class="disp ${G.name ? '' : 'ph'}" id="disp" role="textbox" aria-label="${esc(t.qName)}" style="min-width:380px">${esc(G.name || t.namePh)}</div></div>
+        ${keyboardHtml()}${kbarHtml()}
+        <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
+      </div>
+      <div class="flow-acts"><button class="back" id="btnBack">${esc(t.back)}</button><button class="next" id="btnNext" ${nameValue() ? '' : 'disabled'}>${esc(t.next)}</button></div>`;
   }
-  if (!d.slots.some(s => s.state === 'free')) {
-    return `<div class="center" style="flex:1;gap:14px"><div class="big mincho">${esc(t.noneLeft)}</div></div>`;
+  if (G.step === 'form') {  // スマホ
+    return `${flowHead()}
+      <div class="field"><label for="room">${esc(t.qRoom)}</label><input class="box" id="room" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t.roomPh)}" value="${esc(G.room)}" style="letter-spacing:.2em"></div>
+      <div class="field"><label for="name">${esc(t.qNamePhone)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePh)}" value="${esc(G.name)}"></div>
+      <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
+      <div class="acts"><button class="back" id="btnBack">${esc(t.back)}</button><button class="next" id="btnNext" ${G.room && nameValue() ? '' : 'disabled'}>${esc(t.next)}</button></div>`;
   }
-  return `<div class="center" style="flex:1;gap:14px">
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A6A35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 3 1.7V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3.5 15a1.8 1.8 0 0 1 3-2L9 15"/></svg>
-    <div class="big mincho pre">${esc(t.guide)}</div></div>`;
+  if (G.step === 'confirm') {
+    const tab = MODE === 'tablet';
+    return `${flowHead()}
+      <div class="flow-body" style="gap:${tab ? 22 : 14}px">
+        <div class="q" ${tab ? '' : 'style="font-size:22px"'}>${esc(t.qConfirm)}</div>
+        <div class="confirm"><div class="l1">${esc(slotName(selSlot()))}</div><div class="l2">${esc(t.room(G.room))}</div><div class="l2">${esc(t.who(nameValue()))}</div></div>
+        <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
+      </div>
+      <div class="${tab ? 'flow-acts' : 'acts'}"><button class="back" id="btnBack">${esc(t.redo)}</button><button class="next" id="btnYes" ${G.busy ? 'disabled' : ''}>${esc(G.busy ? t.checking : t.yes)}</button></div>`;
+  }
+  return '';
 }
 
 function renderGuest() {
   const t = tt();
   document.documentElement.lang = G.lang;
-  const keepFocus = document.activeElement && document.activeElement.id === 'name';
-  const dateTxt = G.data ? fmtDate(G.data.calToday || G.data.date, G.lang) : '';
-  const langBtn = `<button class="lang" id="btnLang"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>${esc(t.lang)}</button>`;
+  const keep = document.activeElement && ['room', 'name'].indexOf(document.activeElement.id) !== -1 ? document.activeElement.id : '';
+  const d = G.data;
+  const dateTxt = d ? fmtDate(d.calToday || d.date, G.lang) : '';
+  const langBtn = `<button class="lang" id="btnLang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>${esc(t.lang)}</button>`;
+  const inFlow = G.step !== 'list';
   if (MODE === 'tablet') {
     $('app').innerHTML = `<div id="stage"><div class="tb">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}<small>${esc(t.sub)}</small></h1></div>
         <div class="hr"><div class="today"><div class="l">${esc(t.today)}${t.todayEn ? ' ' + esc(t.todayEn) : ''}</div><div class="d mincho">${esc(dateTxt)}</div></div>${langBtn}</div></header>
-      <div class="body">
-        <section class="left">${guestSections()}
-          <p class="note">${esc(t.note)}<br>${esc(t.front)}</p></section>
-        <aside><div class="panel">${guestPanel()}</div>
-          <div class="qr"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div style="display:flex;flex-direction:column;gap:6px"><div class="qt mincho">${esc(t.qrTitle)}</div><div class="qd">${esc(t.qrText)}</div></div></div>
-        </aside>
-      </div></div></div>`;
-    fitStage(); drawQr();
+      ${inFlow ? `<div class="flow">${flowHtml()}</div>` : `<main>${guestSections()}</main>
+      <footer><div><div class="help">${ICON_BELL}${esc(t.help)}</div><div class="fnote">${esc(t.note)}</div></div>
+        <div class="qr"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="qt mincho pre">${esc(t.qrTitle)}</div></div></footer>`}
+    </div></div>`;
+    fitStage(); if (!inFlow) drawQr();
   } else {
-    const formOpen = G.view !== 'list';
     $('app').innerHTML = `<div class="ph">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}</h1></div>${langBtn}</header>
       <div class="date mincho">${esc(t.today)}　${esc(dateTxt)}</div>
-      ${formOpen ? `<div class="panel">${guestPanel()}</div>` : `
-        ${G.data && !G.data.open ? `<div class="info pre">${esc(t.notOpen(G.data.openTime).replace('\n', ''))}\n${esc(t.notOpenSub)}</div>` : ''}
-        ${!G.data ? `<div class="info">${esc(G.loadErr ? t.e.other : t.loading)}</div>` : G.data.open && G.data.slots.some(s => s.state === 'free') ? `<div class="info">${esc(t.guidePh)}</div>` : G.data.open ? `<div class="info">${esc(t.noneLeft)}</div>` : ''}
-        ${guestSections()}`}
-      <p class="note">${esc(t.note)}<br>${esc(t.front)}</p>
+      ${inFlow ? `<div class="flowp">${flowHtml()}</div>` : guestSections()}
+      <p class="note">${esc(t.note)}</p><p class="help">${esc(t.help)}</p>
     </div>`;
   }
   bindGuest();
-  if (keepFocus && $('name')) { const el = $('name'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  if (keep && $(keep)) { const el = $(keep); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
 }
+
+function setErr(msg) { G.err = msg; if ($('ferr')) $('ferr').textContent = msg; }
+function refreshDisp(val, ph) { const el = $('disp'); if (!el) return; el.textContent = val || ph; el.classList.toggle('ph', !val); }
 
 function bindGuest() {
   const t = tt();
-  $('btnLang').onclick = () => { G.lang = G.lang === 'ja' ? 'en' : 'ja'; G.err = ''; renderGuest(); touch(); };
-  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => pickSlot(b));
+  $('btnLang').onclick = () => { G.lang = G.lang === 'ja' ? 'en' : 'ja'; if (G.step === 'name' && !G.name) G.kb = G.lang === 'en' ? 'abc' : 'kana'; G.err = ''; renderGuest(); touch(); };
+  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => pickSlot(b.dataset.slot));
+  // 部屋番号（タブレット）
   document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => {
     const k = b.dataset.key;
     if (k === 'C') G.room = ''; else if (k === '←') G.room = G.room.slice(0, -1); else if (G.room.length < 4) G.room += k;
-    G.err = ''; updateForm(); touch();
+    setErr(''); refreshDisp(G.room, t.roomPh); $('btnNext').disabled = !G.room; touch();
   });
-  if ($('room') && $('room').tagName === 'INPUT') $('room').oninput = e => { G.room = half(e.target.value).replace(/\D/g, '').slice(0, 4); e.target.value = G.room; G.err = ''; updateForm(); touch(); };
-  if ($('name')) $('name').oninput = e => { G.name = e.target.value; G.err = ''; updateForm(); touch(); };
-  if ($('btnBack')) $('btnBack').onclick = () => { G.view = 'list'; G.sel = null; G.err = ''; renderGuest(); };
-  if ($('btnOk')) $('btnOk').onclick = submitGuest;
+  // 名字（タブレット）
+  document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
+    const c = b.dataset.ch;
+    if (c === 'DEL') G.name = G.name.slice(0, -1); else if (c === 'CLR') G.name = ''; else if (G.name.length < 10) G.name += c;
+    setErr(''); refreshDisp(G.name, t.namePh); $('btnNext').disabled = !nameValue(); touch();
+  });
+  document.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
+    toggleMark(b.dataset.mark === 'daku' ? DAKU : b.dataset.mark === 'handaku' ? HANDAKU : SMALL);
+    refreshDisp(G.name, t.namePh); touch();
+  });
+  document.querySelectorAll('[data-kb]').forEach(b => b.onclick = () => { G.kb = b.dataset.kb; renderGuest(); touch(); });
+  // スマホの入力欄
+  if ($('room') && $('room').tagName === 'INPUT') $('room').oninput = e => { G.room = half(e.target.value).replace(/\D/g, '').slice(0, 4); e.target.value = G.room; setErr(''); $('btnNext').disabled = !(G.room && nameValue()); };
+  if ($('name') && $('name').tagName === 'INPUT') $('name').oninput = e => { G.name = e.target.value; setErr(''); $('btnNext').disabled = !(G.room && nameValue()); };
+  // 進む・戻る
+  if ($('btnBack')) $('btnBack').onclick = () => {
+    G.err = '';
+    if (G.step === 'name') G.step = 'room';
+    else if (G.step === 'confirm') G.step = MODE === 'tablet' ? 'name' : 'form';
+    else goHome();
+    renderGuest(); touch();
+  };
+  if ($('btnNext')) $('btnNext').onclick = () => {
+    G.err = '';
+    if (G.step === 'room') { G.step = 'name'; if (!G.name) G.kb = G.lang === 'en' ? 'abc' : 'kana'; }
+    else if (G.step === 'name' || G.step === 'form') G.step = 'confirm';
+    renderGuest(); touch();
+    if (MODE === 'phone') window.scrollTo({ top: 0 });
+  };
+  if ($('btnYes')) $('btnYes').onclick = submitGuest;
   if ($('btnHome')) $('btnHome').onclick = goHome;
 }
 
 /* 枠をタップした時点で最新の空き状況を確かめ、埋まっていればその場で知らせる */
-async function pickSlot(btn) {
+async function pickSlot(slot) {
   if (G.checking) return;
-  const slot = btn.dataset.slot, t = tt();
-  G.checking = true; touch();
-  btn.disabled = true;
-  const s = btn.querySelector('.s'); if (s) s.textContent = G.lang === 'en' ? 'Checking…' : '確認中…';
+  const t = tt();
+  G.checking = slot; touch(); renderGuest();
   let fresh = null, got = false;
-  try { const d = await api.status(); if (d && d.ok) { G.data = d; got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
-  G.checking = false;
+  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
+  G.checking = '';
   if (got && (!fresh || fresh.state !== 'free')) {
-    G.view = 'list'; G.sel = null; renderGuest();
+    renderGuest();
     showToast(!fresh ? t.e.closed : fresh.state === 'booked' ? t.e.taken : fresh.state === 'notyet' ? t.e.not_open : t.e.past);
     return;
   }
-  // 確認できなかった（通信エラー）ときも入力画面へ進む。予約時にGAS側でもう一度確かめる
-  G.sel = slot; G.view = 'form'; G.err = ''; G.room = ''; G.name = ''; clearDone(); renderGuest(); touch();
+  // 確認できなかった（通信エラー）ときも先へ進む。予約時にGAS側でもう一度確かめる
+  G.sel = slot; G.room = ''; G.name = ''; G.err = ''; G.kb = G.lang === 'en' ? 'abc' : 'kana';
+  G.step = MODE === 'tablet' ? 'room' : 'form';
+  clearDone(); renderGuest(); touch();
   if (MODE === 'phone') window.scrollTo({ top: 0 });
-}
-
-function updateForm() {
-  if ($('room') && $('room').tagName !== 'INPUT') { $('room').textContent = G.room || tt().roomPh; $('room').classList.toggle('ph', !G.room); }
-  if ($('btnOk')) $('btnOk').disabled = G.busy || !G.room || !G.name.trim();
-  if ($('err')) $('err').textContent = G.err;
 }
 
 async function submitGuest() {
   if (G.busy) return;
-  G.busy = true; updateForm();
+  G.busy = true; renderGuest();
   let res;
-  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: G.name, src: MODE === 'tablet' ? 'tablet' : 'phone' }); }
+  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: nameValue(), src: MODE === 'tablet' ? 'tablet' : 'phone' }); }
   catch (e) { res = { ok: false, error: 'other' }; }
   G.busy = false;
   const t = tt();
   if (res && res.ok) {
     if (document.activeElement) document.activeElement.blur();
-    G.done = res; G.view = 'done'; G.sel = null; G.room = ''; G.name = '';
-    await loadGuest(); startDone();
+    G.done = res; G.step = 'done'; G.sel = null;
+    if (MODE === 'phone') saveMine({ date: res.date, slot: res.slot, day: res.day, end: res.end, room: res.room });
+    G.room = ''; G.name = '';
+    renderGuest(); startDone(); loadGuest();
     return;
   }
   const code = res && res.error;
-  G.err = code === 'room_dup' ? t.e.room_dup(shortName({ slot: res.slot, day: res.day, end: endOf(res.slot) })) : (t.e[code] && typeof t.e[code] === 'string' ? t.e[code] : t.e.other);
-  if (code === 'taken' || code === 'past' || code === 'not_open' || code === 'closed') { G.view = 'list'; G.sel = null; await loadGuest(); showToast(G.err); return; }
-  updateForm();
+  const msg = code === 'room_dup' ? t.e.room_dup(shortName({ slot: res.slot, day: res.day })) : (typeof t.e[code] === 'string' ? t.e[code] : t.e.other);
+  if (code === 'taken' || code === 'past' || code === 'not_open' || code === 'closed') { goHome(); await loadGuest(); showToast(msg); return; }
+  if (code === 'bad_room') { G.step = MODE === 'tablet' ? 'room' : 'form'; }
+  if (code === 'bad_name') { G.step = MODE === 'tablet' ? 'name' : 'form'; }
+  G.err = msg; renderGuest();
 }
 
 function showToast(msg) {
   const el = document.createElement('div');
   el.setAttribute('role', 'alert');
-  el.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#B3261E;color:#fff;padding:14px 20px;border-radius:12px;font-size:18px;font-weight:700;max-width:90vw;z-index:30;line-height:1.5';
-  el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 6000);
+  el.style.cssText = 'position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#B3261E;color:#fff;padding:16px 22px;border-radius:12px;font-size:20px;font-weight:700;max-width:90vw;z-index:30;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 7000);
 }
 
 function startDone() {
@@ -493,27 +629,24 @@ function startDone() {
   tick(); G.timer = setInterval(tick, 1000);
 }
 function clearDone() { if (G.timer) { clearInterval(G.timer); G.timer = null; } }
-function goHome() { clearDone(); G.view = 'list'; G.sel = null; G.done = null; G.err = ''; G.room = ''; G.name = ''; if (MODE === 'tablet') G.lang = 'ja'; renderGuest(); }
+function goHome() { clearDone(); G.step = 'list'; G.sel = null; G.done = null; G.err = ''; G.room = ''; G.name = ''; G.busy = false; if (MODE === 'tablet') G.lang = 'ja'; renderGuest(); }
 function touch() {
   if (MODE !== 'tablet') return;
   if (G.idle) clearTimeout(G.idle);
-  G.idle = setTimeout(() => { if (G.view === 'form') goHome(); else if (G.lang !== 'ja' && G.view === 'list') { G.lang = 'ja'; renderGuest(); } }, CONFIG.IDLE_RESET_SEC * 1000);
+  G.idle = setTimeout(() => { if (G.step !== 'list' && G.step !== 'done') goHome(); else if (G.lang !== 'ja' && G.step === 'list') { G.lang = 'ja'; renderGuest(); } }, CONFIG.IDLE_RESET_SEC * 1000);
 }
 function fitStage() {
   const st = $('stage'); if (!st) return;
   const s = Math.min(window.innerWidth / 1194, window.innerHeight / 834);
   st.style.transform = `translate(-50%,-50%) scale(${s})`;
 }
-let qrDrawn = '';
 function drawQr() {
   const box = $('qr'); if (!box) return;
   const url = location.origin + location.pathname + (DEMO && CONFIG.API_URL ? '?demo=1' : '');
   if (typeof QRCode === 'undefined') { box.textContent = 'QR'; return; }
   box.innerHTML = '';
-  new QRCode(box, { text: url, width: 100, height: 100, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-  qrDrawn = url;
+  new QRCode(box, { text: url, width: 74, height: 74, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
 }
-
 /* ============================================================
  * フロント
  * ============================================================ */
@@ -684,7 +817,7 @@ if (MODE === 'front') {
   setInterval(() => { if (F.pin && !document.querySelector('.modal')) frontLoad(); }, CONFIG.POLL_MS);
 } else {
   renderGuest(); loadGuest();
-  setInterval(() => { if (G.view === 'list' || G.view === 'done') loadGuest(); }, CONFIG.POLL_MS);
+  setInterval(() => { if (G.step === 'list' || G.step === 'done') loadGuest(); }, CONFIG.POLL_MS);
   window.addEventListener('resize', fitStage);
   if (MODE === 'tablet') document.addEventListener('contextmenu', e => e.preventDefault());
 }
