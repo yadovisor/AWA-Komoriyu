@@ -141,7 +141,6 @@ body.phone{background:var(--ink)}
 .ph .list{display:flex;flex-direction:column;gap:10px}
 .ph .card{flex-direction:row;align-items:center;min-height:84px;padding:12px 16px}
 .ph .card .tm{font-size:34px}
-.ph .card .tm i{display:none}
 .ph .card .pill{flex:0 0 auto;white-space:nowrap;font-size:16px;padding:12px 16px}
 .ph .card .bk{font-size:17px}
 .ph .mynote{background:#2B2418;border:2px solid #F0D9A8;color:#F0D9A8;border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.6;margin-top:12px}
@@ -192,34 +191,25 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .modal input,.modal select{height:48px;font-size:18px;border:1.5px solid #C8BFAE;border-radius:8px;padding:0 12px;font-family:inherit;width:100%}
 .modal .hint{font-size:14px;color:#5E574C;line-height:1.6}
 .demo{position:fixed;left:8px;bottom:8px;background:#B3261E;color:#fff;font-size:12px;padding:4px 10px;border-radius:6px;z-index:20}
-/* ===== シンプル表示：枠線をやめ、色の塗りだけで区別する =====
-   押せる枠＝金色の塗り／予約済み＝灰色の塗り／受付終了＝うすい線だけ／清掃＝点線だけ */
-.card{border:none!important;background:none}
-.card .tm i{display:none}
-.card .tm .sub{font-family:'Zen Kaku Gothic New',sans-serif;font-size:17px;font-weight:700;margin-left:8px}
-.card .pill{background:none!important;padding:0!important;border-radius:0!important;text-align:left!important;font-weight:700;letter-spacing:.02em}
-.card.free{background:var(--gold);color:var(--ink)}
-.card.free .tm,.card.free .pill{color:var(--ink)}
-.card.free:active{background:#B08A50;transform:scale(.97)}
-.card.free.checking{background:#8C7448}
-.card.live{background:#F0D9A8}
-.card.live .sub{color:#6B4F1F}
-.card.booked{background:#2A2825}
-.card.booked .tm{color:#6E675C}
-.card.booked .bk{color:#A39B8C}
-.card.booked .who{color:#CFC7B8}
-.card.ended{background:transparent;box-shadow:inset 0 0 0 2px #2E2B27}
-.card.ended .tm{color:#46423C}.card.ended .en{color:#6E675C;font-size:17px;font-weight:700}
-.card.clean{background:transparent;box-shadow:none;outline:2px dashed #3A3732;outline-offset:-2px}
-.card.clean .tm{color:#5E584E}.card.clean .cl{color:#8A8377;font-size:16px}
-.card.wait{background:#2A2825}.card.wait .pill{color:#BDB5A6}
-.card.mine{background:#F0D9A8;color:var(--ink)}.card.mine .bk{color:var(--ink)}
-.tb .card .pill{font-size:19px}
-.tb .grid.morning .pill{font-size:16px;white-space:nowrap}
-.tb .qrbox{width:236px!important;height:236px!important}
-.ph .card .pill{text-align:right!important;font-size:17px}
-.tb .phone .ps{font-size:17px;font-weight:700;line-height:1.6;color:#3D3830}
-.tb .help{background:none;border:none;color:#CFC7B8;padding:4px 2px;font-size:16px;font-weight:700}
+/* ===== 情報を減らした最終調整 ===== */
+.card .tm .sub{font-family:'Zen Kaku Gothic New',sans-serif;font-size:17px;font-weight:700;margin-left:8px;color:#F0D9A8}
+.tb main{display:block;padding:14px 36px 0}
+.tb .slots{height:100%;display:flex;flex-direction:column;gap:8px}
+.tb .grid{gap:16px!important;margin-bottom:6px}
+.tb .card{min-height:90px}
+.tb .grid.morning .card{min-height:80px}
+.tb .grid.morning .pill{font-size:17px;white-space:nowrap}
+.tb .grid.morning .card{padding:10px 14px}
+.tb .grid.morning .bk{flex-wrap:wrap;row-gap:0}
+.tb .card .tm{white-space:nowrap}
+.tb .grid.morning .tm i{font-size:14px;margin-left:6px}
+.ph .card .pill{text-align:center}
+/* 予約表のすぐ下：困ったときの案内（目立たせる）と、小さめのスマホ予約の案内 */
+.tb .bottom{margin-top:10px;display:flex;align-items:center;gap:20px;padding:10px 0 14px}
+.tb .helpbig{flex:1;display:flex;align-items:center;gap:12px;background:#3A2F1E;border:2px solid var(--gold);color:#F3E3C3;border-radius:14px;padding:12px 18px;font-size:22px;font-weight:700}
+.tb .helpbig small{display:block;font-size:14px;font-weight:500;color:#CFC7B8;margin-top:2px}
+.tb .mini{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;line-height:1.5}
+.tb .mini .qrbox{width:84px;height:84px;background:#fff;border-radius:6px;display:grid;place-items:center;padding:4px}
 </style>
 </head>
 <body>
@@ -241,7 +231,7 @@ const CONFIG = {
 const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
-    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '利用を開始する', booked: '予約済み', mine: 'あなたのご予約',
+    each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '利用を開始する', bookShort: '予約する', startShort: '利用する', booked: '予約済み', mine: 'あなたのご予約',
     liveText: e => `今すぐ（${e}まで）`, liveSub: e => `${e}まで`, doneSubLive: 'このままご利用いただけます。', doneLive: 'ご利用を受け付けました',
     waitPill: t => `${t}から受付`, who: n => `${n} 様`, ended: '受付終了',
     secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
@@ -274,7 +264,7 @@ const T = {
   },
   en: {
     title: 'Private Bath Booking', sub: 'KOMORIYU', brand: 'AWA NISHIIZU', today: 'TODAY', todayEn: '',
-    each45: '45 min each', from45: '45 min', bookThis: 'Book this time', startNow: 'Use it now', booked: 'Booked', mine: 'Your booking',
+    each45: '45 min each', from45: '45 min', bookThis: 'Book this time', startNow: 'Use it now', bookShort: 'Book', startShort: 'Use now', booked: 'Booked', mine: 'Your booking',
     liveText: e => `Now (until ${e})`, liveSub: e => `until ${e}`, doneSubLive: 'You can use it right away.', doneLive: "You're all set",
     waitPill: t => `Opens at ${t}`, who: n => n, ended: 'Closed',
     secEve: (dt, isToday) => isToday ? `Tonight · ${dt}` : `Evening · ${dt}`, secMorn: (dt, isToday) => isToday ? `This morning · ${dt}` : `Tomorrow morning · ${dt}`,
@@ -441,7 +431,7 @@ const ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stro
 const ICON_STAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2 6 20.5l1.4-6.6L2.5 9.4l6.6-.7z"/></svg>';
 const ICON_BELL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/></svg>';
 
-function cardHtml(s, mine) {
+function cardHtml(s, mine, compact) {
   const t = tt(), tm = `<span class="tm">${s.slot}<i>${esc(G.lang === 'ja' ? t.from45 : '– ' + s.end)}</i></span>`;
   if (s.state === 'past') return `<div class="card ended" role="img" aria-label="${esc(slotName(s))} ${esc(t.ended)}">${tm}<span class="en">${esc(t.ended)}</span></div>`;
   if (mine && s.slot === mine.slot) return `<div class="card mine" role="img" aria-label="${esc(slotName(s))} ${esc(t.mine)}">${tm}<span class="bk">${ICON_STAR}${esc(t.mine)}</span></div>`;
@@ -451,9 +441,9 @@ function cardHtml(s, mine) {
   if (s.state === 'live') {
     // 利用時間中の空き枠：いまから終了時刻まで使える
     const tmL = `<span class="tm">${s.slot}<b class="sub">${esc(t.liveSub(endOf(s.slot)))}</b></span>`;
-    return `<button class="card free live${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.startNow)}">${tmL}<span class="pill">${esc(chk ? t.checking : t.startNow + '\u00a0›')}</span></button>`;
+    return `<button class="card free live${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.startNow)}">${tmL}<span class="pill">${esc(chk ? t.checking : (compact ? t.startShort : t.startNow) + '\u00a0›')}</span></button>`;
   }
-  return `<button class="card free${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.bookThis)}">${tm}<span class="pill">${esc(chk ? t.checking : t.bookThis + '\u00a0›')}</span></button>`;
+  return `<button class="card free${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.bookThis)}">${tm}<span class="pill">${esc(chk ? t.checking : (compact ? t.bookShort : t.bookThis) + '\u00a0›')}</span></button>`;
 }
 
 /* 夜と翌朝に分けて並べる。終わった枠は出さない */
@@ -471,14 +461,16 @@ function guestSections() {
   if (!anyOpen) html += `<div class="banner">${esc(t.noneLeft)}</div>`;
   if (!groups.length) return html;
   return html + groups.map(g => {
-    let cards = g.list.map(s => cardHtml(s, mine));
+    // 朝が5枠・6枠のとき（中稼働・高稼働）は1行に並べ、ボタンの文字を短くする
+    const compact = tab && g.day === 1 && g.list.length > 4;
+    let cards = g.list.map(s => cardHtml(s, mine, compact));
     // タブレットだけ：19:00〜20:00の清掃時間を、押せない枠として並べる（「なぜ19時がないのか」を防ぐ）
     if (tab && g.day === 0) {
       const at = g.list.findIndex(s => toMinJs(s.slot) >= 20 * 60);
       if (at !== -1) cards.splice(at, 0, `<div class="card clean" role="img" aria-label="19:00 ${esc(t.cleanText.replace('\n', ''))}"><span class="tm">19:00<i>${esc(t.cleanFrom)}</i></span><span class="cl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 5l14 14"/></svg><span class="pre">${esc(t.cleanText)}</span></span></div>`);
     }
     return `<div class="sec"><h2 class="mincho">${esc(secTitle(g.day))}</h2><span class="m">${esc(t.each45)}</span></div>
-    <div class="${tab ? `grid${g.day === 1 ? ' morning' + (g.list.length <= 4 ? ' g4' : '') : ''}` : 'list'}">${cards.join('')}</div>`;
+    <div class="${tab ? `grid${g.day === 1 ? ' morning' : ''}` : 'list'}" style="${tab && g.day === 1 ? `grid-template-columns:repeat(${Math.max(g.list.length, 4)},minmax(0,1fr))` : ''}">${cards.join('')}</div>`;
   }).join('');
 }
 
@@ -590,13 +582,11 @@ function renderGuest() {
     $('app').innerHTML = `<div id="stage"><div class="tb">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}<small>${esc(t.sub)}</small></h1></div>
         <div class="hr"><div class="today"><div class="l">${esc(t.today)}${t.todayEn ? ' ' + esc(t.todayEn) : ''}</div><div class="d mincho">${esc(dateTxt)}</div></div>${langBtn}</div></header>
-      ${inFlow ? `<div class="flow">${flowHtml()}</div>` : `<main><div class="slots">${guestSections()}<div class="fnote">${esc(t.note)}</div></div>
-        <div class="side">
-          <div class="phone"><div class="pt pre">${esc(t.qrTitle)}</div>
-            <div class="ps pre">${esc(t.phoneSub)}</div>
-            <div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="cta">${esc(t.phoneCta)}</div></div>
-          <div class="help">${ICON_BELL}<span>${esc(t.help)}</span></div>
-        </div></main>`}
+      ${inFlow ? `<div class="flow">${flowHtml()}</div>` : `<main><div class="slots">${guestSections()}
+        <div class="bottom">
+          <div class="helpbig">${ICON_BELL}<div>${esc(t.help)}<small>${esc(t.note)}</small></div></div>
+          <div class="mini"><div class="qrbox" id="qr" role="img" aria-label="QR"></div><div class="pre">${esc(t.qrTitle)}</div></div>
+        </div></div></main>`}
     </div></div>`;
     fitStage(); if (!inFlow) drawQr();
   } else {
@@ -732,7 +722,7 @@ function drawQr() {
   const url = location.origin + location.pathname + (DEMO && CONFIG.API_URL ? '?demo=1' : '');
   if (typeof QRCode === 'undefined') { box.textContent = 'QR'; return; }
   box.innerHTML = '';
-  new QRCode(box, { text: url, width: 216, height: 216, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  new QRCode(box, { text: url, width: 76, height: 76, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
 }
 /* ============================================================
  * フロント
