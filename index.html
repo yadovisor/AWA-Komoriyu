@@ -268,7 +268,7 @@ const T = {
     myBooking: (label, room) => `あなたのご予約：${label}（${room}号室）`,
     e: {
       taken: 'この時間は、ほかのお客様が先にご予約されました。別の時間をお選びください。',
-      room_dup: s => `このお部屋は、すでに${s}からご予約済みです。ご予約は今夜と明日の朝を合わせて1室1枠までです。`,
+      room_dup: s => `このお部屋は、すでに${s}のご予約があります。ご予約は1室1回（45分）までです。時間を変えたいときは、フロントへお声がけください。`,
       bad_room: 'お部屋番号をご確認ください。', bad_name: 'お名前（名字）を入力してください。',
       not_open: 'まだ受付時間前です。', past: 'この時間は受付終了です。', closed: 'この時間は受付していません。',
       other: 'うまく送信できませんでした。もう一度お試しいただくか、フロントにお申し付けください。',
@@ -301,7 +301,7 @@ const T = {
     myBooking: (label, room) => `Your booking: ${label} (Room ${room})`,
     e: {
       taken: 'Sorry, this time was just booked by another guest. Please choose another time.',
-      room_dup: s => `Your room already has a booking (${s}). One slot per room, tonight or tomorrow morning.`,
+      room_dup: s => `Your room already has a booking (${s}). One 45-minute slot per room. To change the time, please ask at the front desk.`,
       bad_room: 'Please check your room number.', bad_name: 'Please enter your last name.',
       not_open: 'Booking has not opened yet.', past: 'This time is no longer available.', closed: 'This time is not available.',
       other: 'Something went wrong. Please try again or ask at the front desk.',
