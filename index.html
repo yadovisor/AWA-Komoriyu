@@ -270,11 +270,19 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .tb .grid.morning .tm i{font-size:15px;margin-left:6px}
 .tb .grid.morning .tm{font-size:28px}
 .tb .grid{grid-auto-rows:1fr}
+.card.live .tm .sub{color:#FF6A5C;font-size:20px}
+.card.live .tm .sub .left{display:inline-block;margin-left:8px;font-size:15px;font-weight:700;color:#1C1B19;background:#FF6A5C;border-radius:999px;padding:1px 9px;vertical-align:3px}
+.tb .grid.morning .card.live .tm .sub{font-size:16px}
 .tb .grid.morning .card.live .pill{font-size:16px;letter-spacing:0;padding-left:4px;padding-right:4px}
 .tb .grid.morning .tm .sub{font-size:14px;margin-left:6px}
 .card.booked .tm i,.card.ended .tm i{color:#857E72;font-weight:500}
 .card.clean .tm i{color:#A39B8C}
-.ph .card .tm i{font-size:16px}
+.ph .card .tm{font-size:30px;white-space:nowrap}
+.ph .card .tm i{font-size:15px;margin-left:6px}
+.ph .card.live .tm .sub{display:block;margin:4px 0 0;font-size:17px}
+.ph .card.live{flex-direction:column;align-items:stretch;gap:10px}
+.ph .card.live .pill{width:100%}
+.ph .card .pill{font-size:17px;padding:12px 18px}
 </style>
 </head>
 <body>
@@ -298,7 +306,7 @@ const T = {
   ja: {
     title: '籠り湯　ご予約', sub: 'PRIVATE BATH', brand: 'AWA 西伊豆', today: '本日', todayEn: 'TODAY',
     each45: '各45分', from45: 'から45分', bookThis: 'この時間を予約する', startNow: '今から利用を開始する', bookShort: '予約する', startShort: '今から利用する', booked: '予約済み', mine: 'あなたのご予約',
-    liveText: e => `今すぐ（${e}まで）`, liveSub: e => `${e}まで`, doneSubLive: 'このままご利用いただけます。', doneLive: 'ご利用を受け付けました',
+    liveText: e => `今すぐ（${e}まで）`, liveSub: e => `${e}まで`, leftMin: n => `あと${n}分`, doneSubLive: 'このままご利用いただけます。', doneLive: 'ご利用を受け付けました',
     waitPill: t => `${t}から受付`, who: n => `${n} 様`, ended: '受付終了',
     secEve: (dt, isToday) => isToday ? `今夜　${dt}` : `${dt}　夜`, secMorn: (dt, isToday) => isToday ? `今朝　${dt}` : `明日の朝　${dt}`,
     mornThis: '今朝 ', mornNext: '明日の朝 ',
@@ -331,7 +339,7 @@ const T = {
   en: {
     title: 'Private Bath Booking', sub: 'KOMORIYU', brand: 'AWA NISHIIZU', today: 'TODAY', todayEn: '',
     each45: '45 min each', from45: '45 min', bookThis: 'Book this time', startNow: 'Use it now', bookShort: 'Book', startShort: 'Use now', booked: 'Booked', mine: 'Your booking',
-    liveText: e => `Now (until ${e})`, liveSub: e => `until ${e}`, doneSubLive: 'You can use it right away.', doneLive: "You're all set",
+    liveText: e => `Now (until ${e})`, liveSub: e => `until ${e}`, leftMin: n => `${n} min left`, doneSubLive: 'You can use it right away.', doneLive: "You're all set",
     waitPill: t => `Opens at ${t}`, who: n => n, ended: 'Closed',
     secEve: (dt, isToday) => isToday ? `Tonight · ${dt}` : `Evening · ${dt}`, secMorn: (dt, isToday) => isToday ? `This morning · ${dt}` : `Tomorrow morning · ${dt}`,
     mornThis: 'This morning ', mornNext: 'Tomorrow ',
@@ -492,7 +500,7 @@ const G = { lang: 'ja', data: null, step: 'list', sel: null, room: '', name: '',
 const tt = () => T[G.lang];
 
 async function loadGuest() {
-  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; G.loadErr = false; } else G.loadErr = true; }
+  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; G.fetchedAt = Date.now(); G.loadErr = false; } else G.loadErr = true; }
   catch (e) { G.loadErr = true; }
   if (G.step === 'list' || G.step === 'done') renderGuest();
 }
@@ -500,6 +508,14 @@ async function loadGuest() {
 /* 枠の名前（翌朝の枠は「明日の朝 6:00」） */
 function mornPrefix(day) { const d = G.data, t = tt(); return day === 1 ? (d && d.morningDate === d.calToday ? t.mornThis : t.mornNext) : ''; }
 function isLive(s) { return s.state === 'live' || s.live === true; }
+// 利用時間中の枠の残り分数（最後に読み込んだ時刻＋経過時間から計算。30秒ごとの更新で書き直される）
+function minutesLeft(s) {
+  const d = G.data; if (!d || !d.now) return 0;
+  const t = toMinJs(s.slot);
+  const slotStart = t + s.day * 1440 + (s.day === 0 && t < 720 ? 1440 : 0);
+  const now = toMinJs(d.now) + (d.calToday && d.calToday !== d.date ? 1440 : 0) + Math.floor((Date.now() - (G.fetchedAt || Date.now())) / 60000);
+  return Math.max(1, slotStart + CONFIG.SLOT_MINUTES - now);
+}
 function slotName(s) { return isLive(s) ? tt().liveText(endOf(s.slot)) : mornPrefix(s.day) + tt().slotText(s.slot, endOf(s.slot)); }
 function shortName(s) { return isLive(s) ? tt().liveText(endOf(s.slot)) : mornPrefix(s.day) + tt().slotShort(s.slot, endOf(s.slot)); }
 function secTitle(day) {
@@ -535,7 +551,9 @@ function cardHtml(s, mine, compact) {
   const chk = G.checking === s.slot;
   if (s.state === 'live') {
     // 利用時間中の空き枠：いまから終了時刻まで使える
-    const tmL = `<span class="tm">${s.slot}<b class="sub">${esc(t.liveSub(endOf(s.slot)))}</b></span>`;
+    // 終わりの時刻を赤で目立たせ、残り時間も添える（列が多く狭いときは終わりの時刻だけ）
+    const left = minutesLeft(s);
+    const tmL = `<span class="tm">${s.slot}<b class="sub">${esc(t.liveSub(endOf(s.slot)))}${(!compact || MODE !== 'tablet') && left ? `<span class="left">${esc(t.leftMin(left))}</span>` : ''}</b></span>`;
     return `<button class="card free live${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.startNow)}">${tmL}<span class="pill">${esc(chk ? t.checking : (compact ? t.startShort : t.startNow) + '\u00a0›')}</span></button>`;
   }
   return `<button class="card free${chk ? ' checking' : ''}" data-slot="${s.slot}" aria-label="${esc(slotName(s))} ${esc(t.bookThis)}">${tm}<span class="pill">${esc(chk ? t.checking : (compact ? t.bookShort : t.bookThis) + '\u00a0›')}</span></button>`;
@@ -560,7 +578,7 @@ function guestSections() {
     // 列が多いときは、ボタンの文字を短くする
     const nightCards = g.list.length + 1;
     const cols = g.day === 1 ? Math.max(g.list.length, 4) : nightCards <= 9 ? 3 : nightCards === 10 ? 5 : 6;
-    const compact = tab && cols > 4;
+    const compact = !tab || cols > 4;   // スマホは横に並べるので、ボタンの文字は短い方
     let cards = g.list.map(s => cardHtml(s, mine, compact));
     // タブレットだけ：19:00〜20:00の清掃時間を、押せない枠として並べる（「なぜ19時がないのか」を防ぐ）
     if (tab && g.day === 0) {
@@ -764,7 +782,7 @@ async function pickSlot(slot) {
   const t = tt();
   G.checking = slot; touch(); renderGuest();
   let fresh = null, got = false;
-  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
+  try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; G.fetchedAt = Date.now(); got = true; fresh = d.slots.find(x => x.slot === slot); } } catch (e) {}
   G.checking = '';
   if (got && (!fresh || (fresh.state !== 'free' && fresh.state !== 'live'))) {
     renderGuest();
