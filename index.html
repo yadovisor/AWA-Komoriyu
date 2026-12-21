@@ -933,13 +933,23 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitC
 // 実際に見えている範囲（アドレスバーやナビゲーションバーを除く）に合わせて拡大縮小する
 // 2分以上、空き状況を読み込めていない（直近の読み込みも失敗）ときは、画面の上に通信エラーを出す
 const NET_ERR_MS = 2 * 60 * 1000;
+// タブレットの設定の不備（QRが出ない・予約できない原因）を画面に出す。スタッフが気づけるように
+function tabletSetupError() {
+  const d = G.data;
+  if (MODE !== 'tablet' || !d || DEMO) return '';
+  if (!('canBook' in d)) return '設定エラー：GASが古いバージョンです（新しいバージョンでデプロイしてください）';
+  if (!TK) return '設定エラー：URLに合言葉（&key=）がありません。フロントにお知らせください';
+  if (!d.canBook || !d.qr) return '設定エラー：URLの合言葉（&key=）が違います。フロントにお知らせください';
+  return '';
+}
 function updateNetErr() {
   if (MODE !== 'tablet') return;
-  const bad = G.loadErr && Date.now() - (G.fetchedAt || G.startedAt) > NET_ERR_MS;
+  const net = G.loadErr && Date.now() - (G.fetchedAt || G.startedAt) > NET_ERR_MS;
+  const msg = net ? tt().netErr : tabletSetupError();
   const st = $('stage'); if (!st) return;
   let el = st.querySelector('.neterr');
-  if (bad && !el) { el = document.createElement('div'); el.className = 'neterr'; el.setAttribute('role', 'alert'); el.textContent = tt().netErr; st.appendChild(el); }
-  else if (!bad && el) el.remove();
+  if (msg && !el) { el = document.createElement('div'); el.className = 'neterr'; el.setAttribute('role', 'alert'); st.appendChild(el); }
+  if (msg) el.textContent = msg; else if (el) el.remove();
 }
 function fitStage() {
   const st = $('stage'); if (!st) return;
