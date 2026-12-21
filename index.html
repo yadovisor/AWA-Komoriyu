@@ -11,6 +11,7 @@
 <style>
 :root{--ink:#1C1B19;--ink2:#24221E;--ink3:#2E2B27;--line:#3A3732;--paper:#F3EEE4;--gold:#C9A46A;--gold2:#8A6A35;--mute:#A39B8C;--txt:#F3EEE4;--red:#B3261E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:#141311;color:var(--txt);font-family:'Zen Kaku Gothic New',sans-serif}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default}
@@ -34,7 +35,9 @@ button:disabled{cursor:default}
 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 /* ========== タブレット ========== */
 body.tablet{overflow:hidden;height:100vh;user-select:none;-webkit-user-select:none}
-#stage{position:absolute;left:50%;top:50%;width:1194px;height:834px;transform-origin:center center}
+#stage{position:fixed;left:50%;top:50%;width:1194px;height:834px;transform-origin:center center}
+/* タブレット表示：画面をスクロールさせない（アドレスバーの出入りで位置がずれないように） */
+html.tbmode,html.tbmode body{height:100%;overflow:hidden;overscroll-behavior:none}
 .tb{width:1194px;height:834px;background:var(--ink);display:flex;flex-direction:column;overflow:hidden}
 .tb header{height:104px;flex-shrink:0;padding:0 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .tb h1{margin:4px 0 0;font-weight:700;font-size:34px;letter-spacing:.12em}
@@ -710,7 +713,7 @@ function renderGuest() {
         </div></div></main>`}
       ${G.idleNotice ? `<div class="idlenote" role="status">入力がなかったため、<br>はじめの画面に戻りました。<small>No input for a while, so we returned to the start screen.</small></div>` : ''}
     </div></div>`;
-    fitStage(); if (!inFlow) drawQr();
+    fitStage(); if (!inFlow) { drawQr(); fitContent(); }
   } else {
     $('app').innerHTML = `<div class="ph">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}</h1></div>${langBtn}</header>
@@ -857,10 +860,29 @@ function touch() {
   if (G.idle) clearTimeout(G.idle);
   G.idle = setTimeout(() => { if (G.step !== 'list' && G.step !== 'done') { showIdleNotice(); goHome(); } else if (G.lang !== 'ja' && G.step === 'list') { G.lang = 'ja'; renderGuest(); } }, CONFIG.IDLE_RESET_SEC * 1000);
 }
+// 予約表がはみ出したとき（端末の文字サイズ設定が大きい等）は、表全体を縮めて下の案内とQRまで収める
+function fitContent() {
+  const m = document.querySelector('.tb main'), sl = document.querySelector('.tb .slots');
+  if (!m || !sl) return;
+  sl.style.zoom = '';
+  for (let i = 0; i < 3; i++) {
+    const over = m.scrollHeight - m.clientHeight;
+    if (over <= 1) break;
+    const z = (parseFloat(sl.style.zoom) || 1) * (m.clientHeight / m.scrollHeight);
+    sl.style.zoom = Math.max(0.6, z).toFixed(3);
+  }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitContent());
+// 実際に見えている範囲（アドレスバーやナビゲーションバーを除く）に合わせて拡大縮小する
 function fitStage() {
   const st = $('stage'); if (!st) return;
-  const s = Math.min(window.innerWidth / 1194, window.innerHeight / 834);
+  document.documentElement.classList.add('tbmode');
+  const vv = window.visualViewport;
+  const w = vv ? vv.width : window.innerWidth, h = vv ? vv.height : window.innerHeight;
+  const s = Math.min(w / 1194, h / 834);
   st.style.transform = `translate(-50%,-50%) scale(${s})`;
+  st.style.top = vv ? `${vv.offsetTop + h / 2}px` : '50%';
+  st.style.left = vv ? `${vv.offsetLeft + w / 2}px` : '50%';
 }
 function drawQr() {
   const box = $('qr'); if (!box) return;
@@ -1140,6 +1162,8 @@ if (MODE === 'front') {
   renderGuest(); loadGuest();
   setInterval(() => { if (G.step === 'list' || G.step === 'done') loadGuest(); }, CONFIG.POLL_MS);
   window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', () => setTimeout(fitStage, 300));
+  if (window.visualViewport) { visualViewport.addEventListener('resize', fitStage); visualViewport.addEventListener('scroll', fitStage); }
   if (MODE === 'tablet') document.addEventListener('contextmenu', e => e.preventDefault());
 }
 </script>
