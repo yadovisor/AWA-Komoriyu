@@ -7,7 +7,7 @@
 <title>籠り湯 ご予約｜AWA 西伊豆</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="qrcode.min.js"></script>
 <style>
 :root{--ink:#1C1B19;--ink2:#24221E;--ink3:#2E2B27;--line:#3A3732;--paper:#F3EEE4;--gold:#C9A46A;--gold2:#8A6A35;--mute:#A39B8C;--txt:#F3EEE4;--red:#B3261E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -323,6 +323,12 @@ body.front .fr{background:rgba(250,247,241,.97);border-radius:16px;box-shadow:0 
 body.front .fr:has(.login){background:transparent;box-shadow:none;padding:0}
 body.front .fr .login{margin:14vh auto;box-shadow:0 10px 40px rgba(0,0,0,.4);border:none}
 @media (max-width:700px){body.front .fr{margin:10px;border-radius:12px;padding:16px}}
+
+.card.viewfree{background:#2C2925;border:2px dashed #6E6556;color:#E9E1D2}
+.card.viewfree .vf{font-size:18px;font-weight:700;color:#CBAA73}
+.banner.viewonly{font-size:16px;font-weight:500;line-height:1.6;text-align:left}
+
+.neterr{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#B3261E;color:#fff;font-size:24px;font-weight:700;padding:12px 28px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -338,7 +344,8 @@ const CONFIG = {
   POLL_MS: 30000,        // 空き状況の自動更新（30秒）
   DONE_RESET_SEC: 10,    // 予約完了画面から最初の画面へ戻るまで（タブレット）
   IDLE_RESET_SEC: 120,   // 入力途中で放置されたとき最初の画面へ戻るまで（タブレット）
-  IDLE_NOTICE_SEC: 4,    // 自動で戻ったときの案内を出しておく時間
+  IDLE_NOTICE_SEC: 4,
+  RELOAD_HOUR: 11,       // タブレットを毎日自動で読み込み直す時刻（11:00から11:30の間、予約表の画面のときだけ）    // 自動で戻ったときの案内を出しておく時間
   SLOT_MINUTES: 45,
 };
 
@@ -368,7 +375,10 @@ const T = {
     notOpen: t => `ご予約の受付は ${t} からです。それまではフロントにお申し付けください。`,
     noneLeft: '本日の受付は終了しました。', lang: 'English', loading: '読み込み中…', checking: '確認しています…',
     myBooking: (label, room) => `あなたのご予約：${label}（${room}号室）`,
+    viewOnly: 'ご予約は、籠り湯入口のタブレットにあるQRコードを読み取ってから行えます。\nいまは空き状況の確認だけできます（QRコードは毎日10:00に新しくなります）。',
+    viewFree: '空き', netErr: '通信エラー　フロントにお知らせください',
     e: {
+      need_qr: 'ご予約は、籠り湯入口のタブレットにあるQRコードを読み取ってから行えます。',
       taken: 'この時間は、ほかのお客様が先にご予約されました。別の時間をお選びください。',
       room_dup: s => `このお部屋は、すでに${s}のご予約があります。ご予約は1室1回（45分）までです。時間を変えたいときは、フロントへお声がけください。`,
       bad_room: 'お部屋番号をご確認ください。', bad_name: 'お名前（名字）を入力してください。',
@@ -401,7 +411,10 @@ const T = {
     notOpen: t => `Booking opens at ${t}. Until then, please ask at the front desk.`,
     noneLeft: 'Booking for today has closed.', lang: '日本語', loading: 'Loading…', checking: 'Checking…',
     myBooking: (label, room) => `Your booking: ${label} (Room ${room})`,
+    viewOnly: 'To book, please scan the QR code on the tablet at the private bath entrance.\nFor now you can check availability only (the QR code changes daily at 10:00).',
+    viewFree: 'Available', netErr: 'Connection error — please tell the front desk',
     e: {
+      need_qr: 'To book, please scan the QR code on the tablet at the private bath entrance.',
       taken: 'Sorry, this time was just booked by another guest. Please choose another time.',
       room_dup: s => `Your room already has a booking (${s}). One 45-minute slot per room. To change the time, please ask at the front desk.`,
       bad_room: 'Please check your room number.', bad_name: 'Please enter your last name.',
@@ -428,7 +441,7 @@ const half = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode
 /* ---------------- API（デモ時は端末内のダミー） ---------------- */
 const api = DEMO ? demoApi() : {
   async status(d, k, tk) {
-    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk);
+    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk); if (QP && !k) p.set('q', QP);
     const r = await fetch(CONFIG.API_URL + '?' + p.toString(), { cache: 'no-store' });
     const j = await r.json(); if (j && j.slots) j.slots.forEach(x => x.end = endOf(x.slot)); return j;
   },
@@ -451,7 +464,7 @@ function demoApi() {
   const dn = (q.get('demoNow') || '14:00').split(':').map(Number);
   const NOW = dn[0] * 60 + (dn[1] || 0);  // デモの現在時刻（?demoNow=15:20 で変えられる）
   const db = {}; db[today] = { cells: { '15:00': { room: '', name: '山田 太郎', src: 'tripla', resNo: 'TA0001' }, '17:00': { room: '201', name: '佐藤', src: 'tablet' }, '20:00': { room: '', name: '【要取消】山田 太郎', src: 'tripla', resNo: 'TA0001' }, '7:00': { room: '305', name: '田中', src: 'phone' } }, pattern: '通常' };
-  const PIN = '0000';
+  const PIN = '0000', DEMO_Q = 'demoQR';
   [[3, '18:00', '205', '鈴木'], [3, '6:00', '102', '高橋'], [5, '21:00', '301', '伊藤'], [8, '16:00', '', 'ワタナベ', 'tripla'], [8, '22:00', '203', '中村'], [-4, '20:00', '101', '小林']].forEach(([n, slot, room, name, src]) => {
     const k = addDays(today, n); db[k] = db[k] || { cells: {}, pattern: '通常' }; db[k].cells[slot] = { room, name, src: src || 'tablet' };
   });
@@ -474,7 +487,7 @@ function demoApi() {
       return wait({ ok: true, ym, today, days });
     },
     async status(d, k, tk) {
-      const staff = k === PIN; const key = staff && d ? d : today; const row = rowOf(key);
+      const staff = k === PIN, canBook = staff || MODE === 'tablet' || QP === DEMO_Q; const key = staff && d ? d : today; const row = rowOf(key);
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
       const slots = EVE.concat(LATE, MORN).map(defOf).map(def => {
         const c = row.cells[def.slot];
@@ -484,7 +497,7 @@ function demoApi() {
         else if (MODE === 'tablet' && c && state === 'booked') o.who = c.name.replace(/^【要取消】/, '').split(/[ 　]/)[0];
         return o;
       });
-      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: `${Math.floor(NOW / 60)}:${('0' + NOW % 60).slice(-2)}`, open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed'), rooms: DEMO_ROOMS });
+      return wait({ ok: true, date: key, morningDate: addDays(key, 1), today, calToday: today, now: `${Math.floor(NOW / 60)}:${('0' + NOW % 60).slice(-2)}`, open: true, openTime: '12:10', staff, pattern: row.pattern, patterns: Object.keys(PATS), slots: staff ? slots : slots.filter(x => x.state !== 'closed'), canBook, rooms: canBook ? DEMO_ROOMS : [], qr: MODE === 'tablet' ? DEMO_Q : undefined });
     },
     async auth(k) { return wait({ ok: k === PIN }); },
     async post(b) {
@@ -496,6 +509,7 @@ function demoApi() {
         row.pattern = b.pattern; return wait({ ok: true, pattern: b.pattern });
       }
       const def = defOf(b.slot); if (!def) return wait({ ok: false, error: 'bad_slot' });
+      if (b.a === 'book' && !staff && MODE !== 'tablet' && b.q !== DEMO_Q) return wait({ ok: false, error: 'need_qr' });
       if (b.a === 'book') {
         const room = half(b.room).replace(/\s/g, ''); const name = String(b.name || '').replace(/[\s　]+/g, '').replace(/様$/, '');
         if (!/^\d{1,4}$/.test(room)) return wait({ ok: false, error: 'bad_room' });
@@ -536,12 +550,19 @@ function demoApi() {
  *   スマホ　　：予約表 → 部屋番号と名字（スマホの文字入力）→ 確認 → 完了
  * ============================================================ */
 const TK = MODE === 'tablet' ? (q.get('key') || '') : '';
-const G = { lang: 'ja', data: null, step: 'list', sel: null, room: '', name: '', kb: 'kana', err: '', busy: false, done: null, timer: null, idle: null, loadErr: false, checking: '' };
+// スマホ：タブレットのQRに入っている日替わりの合言葉。QRから開いたときに覚えておき、部屋に戻ってからも使えるようにする
+const QP = (() => {
+  if (MODE !== 'phone') return '';
+  const v = q.get('q');
+  try { if (v) localStorage.setItem('komoriyu_q', v); return v || localStorage.getItem('komoriyu_q') || ''; } catch (e) { return v || ''; }
+})();
+const G = { startedAt: Date.now(), lang: 'ja', data: null, step: 'list', sel: null, room: '', name: '', kb: 'kana', err: '', busy: false, done: null, timer: null, idle: null, loadErr: false, checking: '' };
 const tt = () => T[G.lang];
 
 async function loadGuest() {
   try { const d = await api.status(null, null, TK); if (d && d.ok) { G.data = d; G.fetchedAt = Date.now(); G.loadErr = false; } else G.loadErr = true; }
   catch (e) { G.loadErr = true; }
+  updateNetErr();
   if (G.step === 'list' || G.step === 'done') renderGuest();
 }
 
@@ -588,6 +609,8 @@ function cardHtml(s, mine, compact) {
   if (mine && s.slot === mine.slot) return `<div class="card mine" role="img" aria-label="${esc(slotName(s))} ${esc(t.mine)}">${tm}<span class="bk">${ICON_STAR}${esc(t.mine)}</span></div>`;
   if (s.state === 'booked') return `<div class="card booked" role="img" aria-label="${esc(slotName(s))} ${esc(t.booked)}">${tm}<span class="bk">${ICON_X}${esc(t.booked)}${s.who ? `<span class="who">${esc(t.who(s.who))}</span>` : ''}</span></div>`;
   if (s.state === 'notyet') return `<div class="card wait" role="img" aria-label="${esc(slotName(s))}">${tm}<span class="pill">${esc(t.waitPill(G.data.openTime))}</span></div>`;
+  // QRから開いていないスマホ：空き状況だけ見せる（押せない）
+  if (G.data && G.data.canBook === false) return `<div class="card viewfree" role="img" aria-label="${esc(slotName(s))} ${esc(t.viewFree)}">${tm}<span class="vf">${esc(t.viewFree)}</span></div>`;
   const chk = G.checking === s.slot;
   if (s.state === 'live') {
     // 利用時間中の空き枠：いまから終了時刻まで使える
@@ -609,6 +632,7 @@ function guestSections() {
   const groups = [0, 1].map(day => ({ day, list: d.slots.filter(s => s.day === day && (tab || s.state !== 'past')) })).filter(g => g.list.length);
   const anyOpen = d.slots.some(s => s.state === 'free' || s.state === 'live' || s.state === 'notyet');
   let html = '';
+  if (d.canBook === false) html += `<div class="banner viewonly">${esc(t.viewOnly).replace(/\n/g, '<br>')}</div>`;
   if (!d.open) html += `<div class="banner">${esc(t.notOpen(d.openTime))}</div>`;
   if (mine) html += `<div class="mynote">${esc(t.myBooking(shortName(mine), mine.room))}</div>`;
   if (!anyOpen) html += `<div class="banner">${esc(t.noneLeft)}</div>`;
@@ -746,7 +770,7 @@ function renderGuest() {
         </div></div></main>`}
       ${G.idleNotice ? `<div class="idlenote" role="status">入力がなかったため、<br>はじめの画面に戻りました。<small>No input for a while, so we returned to the start screen.</small></div>` : ''}
     </div></div>`;
-    fitStage(); if (!inFlow) { drawQr(); fitContent(); }
+    fitStage(); if (!inFlow) { drawQr(); fitContent(); } updateNetErr();
   } else {
     $('app').innerHTML = `<div class="ph">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}</h1></div>${langBtn}</header>
@@ -840,7 +864,7 @@ async function submitGuest() {
   if (G.busy) return;
   G.busy = true; renderGuest();
   let res;
-  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: nameValue(), src: MODE === 'tablet' ? 'tablet' : 'phone' }); }
+  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: nameValue(), src: MODE === 'tablet' ? 'tablet' : 'phone', tk: TK || undefined, q: QP || undefined }); }
   catch (e) { res = { ok: false, error: 'other' }; }
   G.busy = false;
   const t = tt();
@@ -907,6 +931,16 @@ function fitContent() {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitContent());
 // 実際に見えている範囲（アドレスバーやナビゲーションバーを除く）に合わせて拡大縮小する
+// 2分以上、空き状況を読み込めていない（直近の読み込みも失敗）ときは、画面の上に通信エラーを出す
+const NET_ERR_MS = 2 * 60 * 1000;
+function updateNetErr() {
+  if (MODE !== 'tablet') return;
+  const bad = G.loadErr && Date.now() - (G.fetchedAt || G.startedAt) > NET_ERR_MS;
+  const st = $('stage'); if (!st) return;
+  let el = st.querySelector('.neterr');
+  if (bad && !el) { el = document.createElement('div'); el.className = 'neterr'; el.setAttribute('role', 'alert'); el.textContent = tt().netErr; st.appendChild(el); }
+  else if (!bad && el) el.remove();
+}
 function fitStage() {
   const st = $('stage'); if (!st) return;
   document.documentElement.classList.add('tbmode');
@@ -919,7 +953,11 @@ function fitStage() {
 }
 function drawQr() {
   const box = $('qr'); if (!box) return;
-  const url = location.origin + location.pathname + (DEMO && CONFIG.API_URL ? '?demo=1' : '');
+  const tok = G.data && G.data.qr;
+  if (!tok) { box.textContent = ''; return; }            // 合言葉が届くまで（読み込み中）はQRを出さない
+  const url = location.origin + location.pathname + '?q=' + encodeURIComponent(tok) + (DEMO && CONFIG.API_URL ? '&demo=1' : '');
+  if (box.dataset.url === url && box.childElementCount) return;   // 同じ内容なら描き直さない
+  box.dataset.url = url;
   if (typeof QRCode === 'undefined') { box.textContent = 'QR'; return; }
   box.innerHTML = '';
   new QRCode(box, { text: url, width: 80, height: 80, colorDark: '#1C1B19', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
@@ -945,14 +983,17 @@ function renderLogin(err) {
     <h1 class="mincho" style="font-size:22px">籠り湯 管理画面</h1>
     <label for="pin" style="font-weight:700">PIN</label>
     <input class="box" id="pin" type="password" autocomplete="off" required>
-    <div class="err">${esc(err)}</div>
+    <div class="err">${esc(err).replace(/\n/g, '<br>')}</div>
     <button class="btn-ok" style="height:50px;font-size:18px">ログイン</button>
     ${DEMO ? '<div class="hint" style="font-size:13px;color:#5E574C">デモのPINは 0000 です</div>' : ''}
   </form></div>`;
   $('login').onsubmit = async ev => {
     ev.preventDefault(); const p = $('pin').value.trim();
     let ok = false; try { ok = (await api.auth(p)).ok; } catch (e) {}
-    if (!ok) return renderLogin('PINが違います。');
+    if (!ok) {
+      F.fails = (F.fails || 0) + 1;
+      return renderLogin(F.fails >= 5 ? 'PINが違います。\nわからなければ戸田に聞いてください。' : 'PINが違います。');
+    }
     F.pin = p; savePin(p); frontLoad();
   };
   $('pin').focus();
@@ -1200,6 +1241,16 @@ if (MODE === 'front') {
   window.addEventListener('orientationchange', () => setTimeout(fitStage, 300));
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitStage); visualViewport.addEventListener('scroll', fitStage); }
   if (MODE === 'tablet') document.addEventListener('contextmenu', e => e.preventDefault());
+  if (MODE === 'tablet') {
+    setInterval(updateNetErr, 15000);
+    // 1日1回、お客様が使わない時間（11:00から11:30）に、予約表の画面を表示しているときだけ読み込み直す（更新の反映と動作の安定のため）
+    setInterval(() => {
+      const n = new Date(), key = n.toDateString();
+      if (n.getHours() !== CONFIG.RELOAD_HOUR || n.getMinutes() >= 30 || G.step !== 'list' || G.busy) return;
+      try { if (localStorage.getItem('komoriyu_reload') === key) return; localStorage.setItem('komoriyu_reload', key); } catch (e) { return; }
+      location.reload();
+    }, 60 * 1000);
+  }
 }
 </script>
 </body>
