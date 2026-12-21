@@ -942,7 +942,7 @@ async function frontInit() {
 }
 function renderLogin(err) {
   $('app').innerHTML = `<div class="fr"><form class="login" id="login">
-    <h1 class="mincho" style="font-size:22px">籠り湯 予約管理（フロント）</h1>
+    <h1 class="mincho" style="font-size:22px">籠り湯 管理画面</h1>
     <label for="pin" style="font-weight:700">PIN</label>
     <input class="box" id="pin" type="password" autocomplete="off" required>
     <div class="err">${esc(err)}</div>
@@ -1024,7 +1024,7 @@ function renderMonth() {
       <ul>${eve.map(item).join('')}${morn.map(item).join('')}</ul></button>`);
   }
   $('app').innerHTML = `<div class="fr fr-month">
-    <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
+    <header><h1 class="mincho">籠り湯 管理画面</h1>
       <div class="nav"><button id="backDay" class="monthbtn">日ごとの表示に戻る</button><button id="pm">‹ 前月</button><button id="tm">今月</button><button id="nm">翌月 ›</button>
         <span class="cur mincho">${y}年${m}月</span></div></header>
     <div class="bar"><span>${F.mloading ? '<b class="loading-chip"><span class="spin"></span>読み込み中…</b>　' : ''}宿泊日ごとの予約です。「朝」は翌朝の枠です。日付を押すと、その日の表示を開きます。</span><span><button id="mreload" style="height:34px;border:1.5px solid #8C8476;border-radius:8px;background:#fff;padding:0 12px;font-family:inherit">今すぐ更新</button></span></div>
@@ -1053,7 +1053,7 @@ function renderFront() {
       : s.state === 'past' ? `<span class="tag t-past">${has ? '受付終了（予約あり）' : '受付終了'}</span>`
       : has ? '<span class="tag t-booked">予約あり</span>' : s.state === 'live' ? '<span class="tag t-free">空き（利用時間中）</span>' : '<span class="tag t-free">空き</span>';
     const acts = has
-      ? `<button data-act="room" data-slot="${s.slot}" class="${s.room ? '' : 'needroom'}">${s.room ? '部屋を直す' : '部屋を入れる'}</button><button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
+      ? `<button data-act="room" data-slot="${s.slot}" class="${s.room ? '' : 'needroom'}">${s.room ? '部屋を直す' : 'アサイン'}</button><button data-act="move" data-slot="${s.slot}">時間変更</button><button class="danger" data-act="cancel" data-slot="${s.slot}">取消</button>`
       : (s.state !== 'past' && s.state !== 'closed' ? `<button class="primary" data-act="book" data-slot="${s.slot}">代理予約</button>` : '');
     return `<tr class="${s.over ? 'over' : ''}" style="${s.state === 'closed' && !has ? 'opacity:.55' : ''}"><td class="time">${s.slot}<span style="font-size:13px;font-weight:500;margin-left:6px;font-family:'Zen Kaku Gothic New'">–${s.end}</span></td>
       <td>${tag}</td><td>${s.room ? esc(s.room) : has ? '<span class="noroom">未登録</span>' : ''}</td><td>${has ? esc(s.name) + ' 様' : ''}</td>
@@ -1064,10 +1064,12 @@ function renderFront() {
   const PAT_DESC = { '通常': '夜は23:00まで／朝は6:00から', '中稼働': '夜は24:00まで／朝は5:00から', '高稼働': '夜は1:00まで／朝は4:00から' };
   const patPanel = `<div class="patp"><div class="pl"><b>稼働パターン</b><span>この日のタブレット・スマホに出す枠が切り替わります</span></div>
     <div class="seg">${(d.patterns || []).map(x => `<button data-pat="${esc(x)}" class="${x === d.pattern ? 'on' : ''}" ${L ? 'disabled' : ''}><b>${esc(x)}</b><small>${esc(PAT_DESC[x] || '')}</small></button>`).join('')}</div></div>`;
-  const rows = secRow(`${esc(fmtDate(d.date, 'ja'))}　夜`) + d.slots.filter(x => x.day === 0).map(row).join('')
-    + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}`) + d.slots.filter(x => x.day === 1).map(row).join('');
+  // 稼働パターンの外の枠は出さない（予約が残っている場合だけ表示して気づけるようにする）
+  const shownSlot = x => x.state !== 'closed' || !!x.name;
+  const rows = secRow(`${esc(fmtDate(d.date, 'ja'))}　夜`) + d.slots.filter(x => x.day === 0 && shownSlot(x)).map(row).join('')
+    + secRow(`翌朝　${esc(fmtDate(d.morningDate, 'ja'))}`) + d.slots.filter(x => x.day === 1 && shownSlot(x)).map(row).join('');
   $('app').innerHTML = `<div class="fr">
-    <header><h1 class="mincho">籠り湯 予約管理（フロント）</h1>
+    <header><h1 class="mincho">籠り湯 管理画面</h1>
       <div class="nav"><button id="toMonth" class="monthbtn">月の一覧</button><button id="prev">‹ 前日</button><button id="tday">今日</button><button id="next">翌日 ›</button>
         <input type="date" id="dpick" value="${shown}" aria-label="宿泊日を選ぶ"><span class="cur mincho">宿泊日 ${esc(fmtDate(shown, 'ja'))}</span></div></header>
     ${F.msg ? `<div class="msg ${F.msgOk ? 'ok' : ''}" role="status">${esc(F.msg).replace(/\n/g, '<br>')}</div>` : ''}
