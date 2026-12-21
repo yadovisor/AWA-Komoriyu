@@ -290,6 +290,22 @@ body.front{background:#F6F3EC;color:var(--ink)}
 /* 見出しの帯に籠り湯の写真（komoriyu_bg.jpg を index.html と同じ場所に置く。無いときは今までどおりの無地） */
 .tb header{background-color:#1C1B19;background-image:linear-gradient(90deg,rgba(18,16,14,.92) 0%,rgba(18,16,14,.72) 45%,rgba(18,16,14,.55) 100%),url(komoriyu_bg.jpg);background-position:center 62%;background-size:cover;background-repeat:no-repeat}
 .ph header{margin:-16px -16px 0;padding:16px 16px 14px;background:#1C1B19;background-image:linear-gradient(90deg,rgba(18,16,14,.90),rgba(18,16,14,.50)),url(komoriyu_bg.jpg);background-position:center 62%;background-size:cover;background-repeat:no-repeat}
+
+/* 目に優しい配色：白い太線と強い金色をやめ、明暗の差をやわらげる */
+.tb{background:#22201D}
+.tb .card.free{border:2px solid rgba(232,222,204,.42);background:#2C2925}
+.tb .card.live{border:2px solid rgba(240,217,168,.65);background:#332B1F}
+.card.free .pill{background:#BFA06E;color:#1F1C18}
+.card.live .pill{background:#D9C298;color:#1F1C18}
+.card .tm{color:#E9E1D2}
+.card .tm i{color:#CFC5B3}
+.tb .card.booked{border:2px dashed #55504A}
+.tb .card.ended{border:2px solid #34312C;background:#201E1B}
+.tb .card.clean{border:2px dashed #45413B}
+.card.live .tm .sub{color:#F0887C}
+.card.live .tm .sub .left{background:#E07A6E}
+.tb .helpbig{border-width:1.5px;border-color:#9C8257;background:#332A1D;color:#EADBBE}
+.ph .card.free{border:2px solid rgba(232,222,204,.42)}
 </style>
 </head>
 <body>
