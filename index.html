@@ -315,6 +315,14 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .tb .card.ended{border:2px solid transparent;background:#1C1B19}
 .tb .card.clean{border:2px solid transparent;background:#1F1D1A}
 .ph .card.free{border:2px solid #C9A46A;background:#36302A}
+
+/* 管理画面：背景に籠り湯の写真（暗い幕をかける）。表や文字は明るい紙の上に載せて読みやすさを保つ */
+body.front{background:transparent;display:flow-root;min-height:100vh}
+body.front::before{content:'';position:fixed;inset:0;z-index:-1;background-color:#2A2622;background-image:linear-gradient(rgba(24,21,18,.62),rgba(24,21,18,.72)),url(komoriyu_bg.jpg);background-size:cover;background-position:center}
+body.front .fr{background:rgba(250,247,241,.97);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);margin:24px auto 32px}
+body.front .fr:has(.login){background:transparent;box-shadow:none;padding:0}
+body.front .fr .login{margin:14vh auto;box-shadow:0 10px 40px rgba(0,0,0,.4);border:none}
+@media (max-width:700px){body.front .fr{margin:10px;border-radius:12px;padding:16px}}
 </style>
 </head>
 <body>
