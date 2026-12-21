@@ -306,6 +306,15 @@ body.front{background:#F6F3EC;color:var(--ink)}
 .card.live .tm .sub .left{background:#E07A6E}
 .tb .helpbig{border-width:1.5px;border-color:#9C8257;background:#332A1D;color:#EADBBE}
 .ph .card.free{border:2px solid rgba(232,222,204,.42)}
+
+/* 押せる枠を見分けやすく：押せる枠だけ明るい面＋金の線、押せない枠は線を消して背景に沈める */
+.tb .card.free{border:2px solid #C9A46A;background:#36302A;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tb .card.live{border:2px solid #E3C995;background:#3D3426}
+.card.free .pill{background:#CBAA73;color:#1F1C18}
+.tb .card.booked{border:2px solid transparent;background:repeating-linear-gradient(135deg,#1C1B19 0 12px,#201F1C 12px 24px)}
+.tb .card.ended{border:2px solid transparent;background:#1C1B19}
+.tb .card.clean{border:2px solid transparent;background:#1F1D1A}
+.ph .card.free{border:2px solid #C9A46A;background:#36302A}
 </style>
 </head>
 <body>
