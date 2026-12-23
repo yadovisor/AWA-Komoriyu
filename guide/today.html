@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>今日の天気と日の入り｜AWA 西伊豆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C1B19;--paper:#F6F2EA;--gold:#C9A46A;--gold-d:#8A6A33;--line:#DDD5C6;--mute:#5E574C}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--ink);font-family:'Zen Kaku Gothic New',sans-serif}
+.mincho{font-family:'Shippori Mincho B1',serif}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:560px;margin:0 auto}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.hd b{font-size:17px}
+.hd span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;min-height:74px}
+.box svg{flex:0 0 auto}
+.lb{font-size:12px;color:var(--mute)}
+.big{font-size:22px;font-weight:700;line-height:1.2}
+.sm{font-size:13px;line-height:1.4}
+.spot{margin-top:10px;font-size:14px;line-height:1.6}
+.spot b{color:var(--gold-d)}
+.src{margin-top:8px;font-size:11px;color:var(--mute)}
+.src a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+/* ============================================================
+ * AWA西伊豆 Hotel Guide：今日の天気と日の入り（WixのHTML埋め込み用）
+ * 開き方：…/today.html（英語は ?lang=en）
+ * 日の入り・日の出は、この画面で計算する（通信不要）。天気は気象庁の府県予報（静岡県東部）をGAS経由で読む
+ * ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycby39SyRm9OTKFyvVxR9dZuseGg4JTgZ_6GR1v-e4p4K6dIMVPA5juVNAka0-T9CkAvTXg/exec',
+  LAT: 34.97, LNG: 138.78,   // 沼津市戸田のおおよその位置（日の入りの計算用。1分ほどの誤差は出る）
+  SPOT: '',                   // 夕日のおすすめの場所（例：御浜岬）。空なら出さない
+  SPOT_EN: '',
+};
+const q = new URLSearchParams(location.search);
+const LANG = q.get('lang') === 'en' ? 'en' : 'ja';
+const DEMO = !CONFIG.API_URL || q.get('demo') === '1';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const T = {
+  ja: { title: '今日の戸田', sunset: '日の入り', sunrise: '明日の日の出', weather: '天気', max: '最高', min: '最低', pop: '降水確率', spot: '夕日のおすすめ', src: '天気：気象庁（静岡県東部の府県予報）', today: '今日', tomorrow: '明日', none: '天気を読み込めませんでした' },
+  en: { title: 'Today in Heda', sunset: 'Sunset', sunrise: "Tomorrow's sunrise", weather: 'Weather', max: 'High', min: 'Low', pop: 'Rain', spot: 'Sunset spot', src: 'Weather: Japan Meteorological Agency (Shizuoka, Eastern area)', today: 'Today', tomorrow: 'Tomorrow', none: 'Weather unavailable' },
+}[LANG];
+
+/* ---------- 日の出・日の入り（SunCalcと同じ計算式） ---------- */
+const rad = Math.PI / 180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, e = rad * 23.4397, J0 = 0.0009;
+const toDays = d => d.valueOf() / dayMs - 0.5 + J1970 - J2000;
+const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+function sunTimes(date, lat, lng) {
+  const lw = rad * -lng, phi = rad * lat, d = toDays(date);
+  const n = Math.round(d - J0 - lw / (2 * Math.PI));
+  const ds = J0 + lw / (2 * Math.PI) + n;
+  const M = rad * (357.5291 + 0.98560028 * ds);
+  const C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const Jnoon = J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+  const Jset = J2000 + J0 + (w + lw) / (2 * Math.PI) + n + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  return { sunrise: fromJulian(Jnoon - (Jset - Jnoon)), sunset: fromJulian(Jset) };
+}
+const jst = d => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace(/^0/, '');
+const ymd = d => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(d);  // 2026-12-21
+const noonJst = key => new Date(key + 'T12:00:00+09:00');
+const addDay = (key, n) => ymd(new Date(noonJst(key).getTime() + n * dayMs));
+
+/* ---------- アイコン ---------- */
+const ICON = {
+  sun: '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="#E0A03A"/><g stroke="#E0A03A" stroke-width="2.5" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/></g></svg>',
+  cloud: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 30h17a7 7 0 0 0 0-14 9 9 0 0 0-17-1 7.5 7.5 0 0 0 0 15z" fill="#9AA3AD"/></svg>',
+  rain: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 24h17a6.5 6.5 0 0 0 0-13 8.5 8.5 0 0 0-16-1 7 7 0 0 0-1 14z" fill="#8C96A1"/><g stroke="#3B7BBF" stroke-width="2.5" stroke-linecap="round"><path d="M14 28l-2 5M21 28l-2 5M28 28l-2 5"/></g></svg>',
+  snow: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 24h17a6.5 6.5 0 0 0 0-13 8.5 8.5 0 0 0-16-1 7 7 0 0 0-1 14z" fill="#A7B0BA"/><g fill="#7FA9D6"><circle cx="13" cy="31" r="2"/><circle cx="20" cy="33" r="2"/><circle cx="27" cy="31" r="2"/></g></svg>',
+  sunset: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M8 26a12 12 0 0 1 24 0z" fill="#D9853B"/><path d="M3 29h34M8 33h24" stroke="#8A6A33" stroke-width="2.5" stroke-linecap="round"/><path d="M20 4v6M17 7l3 3 3-3" stroke="#8A6A33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 20 7)"/></svg>',
+};
+const kind = code => { const c = String(code || '')[0]; return c === '1' ? 'sun' : c === '3' ? 'rain' : c === '4' ? 'snow' : 'cloud'; };
+const EN_KIND = { sun: 'Sunny', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' };
+
+// 気象庁の文言から「所により…」より後ろを外し、空白を詰める（例：くもり 昼過ぎ から 雨 所により 雷 → くもり昼過ぎから雨）
+const wText = s => String(s || '').replace(/\s*(所により|では).*$/, '').replace(/\s+/g, '');
+
+async function main() {
+  const todayKey = ymd(new Date());
+  const s0 = sunTimes(noonJst(todayKey), CONFIG.LAT, CONFIG.LNG);
+  const s1 = sunTimes(noonJst(addDay(todayKey, 1)), CONFIG.LAT, CONFIG.LNG);
+  const past = Date.now() > s0.sunset.getTime();
+  let w = null;
+  try {
+    if (DEMO) w = { ok: true, days: [{ date: todayKey, code: '101', text: '晴れ 時々 くもり' }, { date: addDay(todayKey, 1), code: '200', text: 'くもり' }], pops: [{ time: todayKey + 'T12:00', pop: '10' }, { time: todayKey + 'T18:00', pop: '20' }], temps: [{ time: todayKey + 'T00:00', temp: '4' }, { time: todayKey + 'T09:00', temp: '12' }] };
+    else { const r = await fetch(CONFIG.API_URL + '?a=g_weather', { cache: 'no-store' }); w = await r.json(); }
+  } catch (err) { w = null; }
+
+  // 夕方を過ぎたら「明日」の天気を出す
+  let wBox = `<div class="box"><div><div class="lb">${esc(T.weather)}</div><div class="sm">${esc(T.none)}</div></div></div>`;
+  if (w && w.ok && w.days && w.days.length) {
+    const idx = past && w.days[1] ? 1 : 0, day = w.days[idx], k = kind(day.code);
+    const temps = (w.temps || []).filter(x => String(x.time).slice(0, 10) === day.date && x.temp !== '' && x.temp != null);
+    const mx = temps.find(x => String(x.time).slice(11, 13) === '09'), mn = temps.find(x => String(x.time).slice(11, 13) === '00');
+    const pops = (w.pops || []).filter(x => String(x.time).slice(0, 10) === day.date && x.pop !== '' && x.pop != null).map(x => +x.pop);
+    const tline = [mx ? `${T.max} ${mx.temp}℃` : '', mn && (!mx || mn.temp !== mx.temp) ? `${T.min} ${mn.temp}℃` : ''].filter(Boolean).join(' / ');
+    wBox = `<div class="box">${ICON[k]}<div><div class="lb">${esc(idx ? T.tomorrow : T.today)}</div><div class="sm"><b>${esc(LANG === 'en' ? EN_KIND[k] : wText(day.text))}</b></div>
+      <div class="sm">${esc(tline)}${pops.length ? `${tline ? '<br>' : ''}${esc(T.pop)} ${Math.max(...pops)}%` : ''}</div></div></div>`;
+  }
+  const sunBox = past
+    ? `<div class="box">${ICON.sun}<div><div class="lb">${esc(T.sunrise)}</div><div class="big">${jst(s1.sunrise)}</div></div></div>`
+    : `<div class="box">${ICON.sunset}<div><div class="lb">${esc(T.sunset)}</div><div class="big">${jst(s0.sunset)}</div></div></div>`;
+  const spot = LANG === 'en' ? CONFIG.SPOT_EN : CONFIG.SPOT;
+  const dt = new Date(noonJst(todayKey));
+  const dateText = LANG === 'en' ? dt.toLocaleDateString('en-US', { timeZone: 'Asia/Tokyo', month: 'short', day: 'numeric', weekday: 'short' })
+    : dt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'long', day: 'numeric', weekday: 'short' });
+  document.getElementById('card').innerHTML = `<div class="hd"><b class="mincho">${esc(T.title)}</b><span>${esc(dateText)}</span></div>
+    <div class="grid">${sunBox}${wBox}</div>
+    ${spot ? `<div class="spot"><b>${esc(T.spot)}</b>　${esc(spot)}</div>` : ''}
+    ${w && w.ok ? `<div class="src">${esc(T.src)}　<a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=220000" target="_blank" rel="noopener">jma.go.jp</a></div>` : ''}`;
+}
+main();
+</script>
+</body>
+</html>
