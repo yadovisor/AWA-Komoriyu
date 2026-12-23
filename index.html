@@ -329,8 +329,6 @@ body.front .fr .login{margin:14vh auto;box-shadow:0 10px 40px rgba(0,0,0,.4);bor
 .banner.viewonly{font-size:16px;font-weight:500;line-height:1.6;text-align:left}
 
 .neterr{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:60;background:#B3261E;color:#fff;font-size:24px;font-weight:700;padding:12px 28px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5);white-space:nowrap}
-/* 客室のQRから来たとき：Hotel Guideへ戻るリンク */
-.guideback{display:inline-block;margin:0 0 10px;padding:6px 12px;border:1px solid rgba(201,164,106,.6);border-radius:999px;color:#E8D3A8;font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -349,7 +347,6 @@ const CONFIG = {
   IDLE_NOTICE_SEC: 4,
   RELOAD_HOUR: 11,       // タブレットを毎日自動で読み込み直す時刻（11:00から11:30の間、予約表の画面のときだけ）    // 自動で戻ったときの案内を出しておく時間
   SLOT_MINUTES: 45,
-  GUIDE_URL: 'https://www.awa-nishiizu.com/hotel-guide', // Hotel Guide（Wix）のページURL。客室のQRから来たお客様に「Hotel Guideへ戻る」を出す（空なら出さない）
 };
 
 const T = {
@@ -444,7 +441,7 @@ const half = s => String(s || '').replace(/[０-９]/g, c => String.fromCharCode
 /* ---------------- API（デモ時は端末内のダミー） ---------------- */
 const api = DEMO ? demoApi() : {
   async status(d, k, tk) {
-    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk); if (QP && !k) p.set('q', QP); if (RP && !k) { p.set('r', RP.r); p.set('t', RP.t); }
+    const p = new URLSearchParams({ a: 'status' }); if (d) p.set('d', d); if (k) p.set('k', k); if (tk) p.set('tk', tk); if (QP && !k) p.set('q', QP);
     const r = await fetch(CONFIG.API_URL + '?' + p.toString(), { cache: 'no-store' });
     const j = await r.json(); if (j && j.slots) j.slots.forEach(x => x.end = endOf(x.slot)); return j;
   },
@@ -490,7 +487,7 @@ function demoApi() {
       return wait({ ok: true, ym, today, days });
     },
     async status(d, k, tk) {
-      const staff = k === PIN, canBook = staff || MODE === 'tablet' || QP === DEMO_Q || !!(RP && RP.t === DEMO_Q); const key = staff && d ? d : today; const row = rowOf(key);
+      const staff = k === PIN, canBook = staff || MODE === 'tablet' || QP === DEMO_Q; const key = staff && d ? d : today; const row = rowOf(key);
       const nowA = key === today ? NOW : key < today ? 99999 : -1;
       const slots = EVE.concat(LATE, MORN).map(defOf).map(def => {
         const c = row.cells[def.slot];
@@ -512,7 +509,7 @@ function demoApi() {
         row.pattern = b.pattern; return wait({ ok: true, pattern: b.pattern });
       }
       const def = defOf(b.slot); if (!def) return wait({ ok: false, error: 'bad_slot' });
-      if (b.a === 'book' && !staff && MODE !== 'tablet' && b.q !== DEMO_Q && b.t !== DEMO_Q) return wait({ ok: false, error: 'need_qr' });
+      if (b.a === 'book' && !staff && MODE !== 'tablet' && b.q !== DEMO_Q) return wait({ ok: false, error: 'need_qr' });
       if (b.a === 'book') {
         const room = half(b.room).replace(/\s/g, ''); const name = String(b.name || '').replace(/[\s　]+/g, '').replace(/様$/, '');
         if (!/^\d{1,4}$/.test(room)) return wait({ ok: false, error: 'bad_room' });
@@ -559,16 +556,6 @@ const QP = (() => {
   const v = q.get('q');
   try { if (v) localStorage.setItem('komoriyu_q', v); return v || localStorage.getItem('komoriyu_q') || ''; } catch (e) { return v || ''; }
 })();
-// スマホ：客室のHotel GuideのQRに入っている部屋番号と部屋ごとの合言葉（r・t）。部屋番号は入力不要になる
-const RP = (() => {
-  if (MODE !== 'phone') return null;
-  const r = q.get('r'), t = q.get('t');
-  try {
-    if (r && t) { localStorage.setItem('komoriyu_rt', JSON.stringify({ r, t })); return { r, t }; }
-    const v = JSON.parse(localStorage.getItem('komoriyu_rt') || 'null'); return v && v.r && v.t ? v : null;
-  } catch (e) { return r && t ? { r, t } : null; }
-})();
-const defRoom = () => RP ? RP.r : '';
 const G = { startedAt: Date.now(), lang: 'ja', data: null, step: 'list', sel: null, room: '', name: '', kb: 'kana', err: '', busy: false, done: null, timer: null, idle: null, loadErr: false, checking: '' };
 const tt = () => T[G.lang];
 
@@ -746,7 +733,7 @@ function flowHtml() {
   }
   if (G.step === 'form') {  // スマホ
     return `${flowHead()}
-      <div class="field"><label for="room">${esc(t.qRoom)}</label><input class="box" id="room" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t.roomPh)}" value="${esc(G.room)}" style="letter-spacing:.2em${RP ? ';background:#EFEAE0;color:#5E574C' : ''}" ${RP ? 'readonly' : ''}></div>
+      <div class="field"><label for="room">${esc(t.qRoom)}</label><input class="box" id="room" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t.roomPh)}" value="${esc(G.room)}" style="letter-spacing:.2em"></div>
       <div class="field"><label for="name">${esc(t.qNamePhone)}</label><input class="box" id="name" type="text" maxlength="12" autocomplete="off" placeholder="${esc(t.namePhPhone)}" value="${esc(G.name)}"></div>
       <div class="ferr" id="ferr" role="alert">${esc(G.err)}</div>
       <div class="acts"><button class="back" id="btnBack">${esc(t.back)}</button><button class="next" id="btnNext" ${G.room && nameValue() ? '' : 'disabled'}>${esc(t.next)}</button></div>`;
@@ -764,12 +751,6 @@ function flowHtml() {
   return '';
 }
 
-// 客室のQRから来たお客様に、Hotel Guideへ戻るリンクを出す
-function guideLink() {
-  if (!RP || !CONFIG.GUIDE_URL) return '';
-  const u = CONFIG.GUIDE_URL + (CONFIG.GUIDE_URL.indexOf('?') === -1 ? '?' : '&') + 'r=' + encodeURIComponent(RP.r) + '&t=' + encodeURIComponent(RP.t);
-  return `<a class="guideback" href="${esc(u)}">‹ ${G.lang === 'en' ? 'Hotel Guide' : 'Hotel Guideへ戻る'}</a>`;
-}
 function renderGuest() {
   const t = tt();
   document.documentElement.lang = G.lang;
@@ -791,7 +772,7 @@ function renderGuest() {
     </div></div>`;
     fitStage(); if (!inFlow) { drawQr(); fitContent(); } updateNetErr();
   } else {
-    $('app').innerHTML = `<div class="ph">${guideLink()}
+    $('app').innerHTML = `<div class="ph">
       <header><div><div class="brand mincho">${esc(t.brand)}</div><h1 class="mincho">${esc(t.title)}</h1></div>${langBtn}</header>
       <div class="date mincho">${esc(t.today)}　${esc(dateTxt)}</div>
       ${inFlow ? `<div class="flowp">${flowHtml()}</div>` : guestSections()}
@@ -873,7 +854,7 @@ async function pickSlot(slot) {
     return;
   }
   // 確認できなかった（通信エラー）ときも先へ進む。予約時にGAS側でもう一度確かめる
-  G.sel = slot; G.room = defRoom(); G.name = ''; G.err = ''; G.kb = G.lang === 'en' ? 'abc' : 'kana';
+  G.sel = slot; G.room = ''; G.name = ''; G.err = ''; G.kb = G.lang === 'en' ? 'abc' : 'kana';
   G.step = MODE === 'tablet' ? 'room' : 'form';
   clearDone(); renderGuest(); touch();
   if (MODE === 'phone') window.scrollTo({ top: 0 });
@@ -883,7 +864,7 @@ async function submitGuest() {
   if (G.busy) return;
   G.busy = true; renderGuest();
   let res;
-  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: nameValue(), src: MODE === 'tablet' ? 'tablet' : 'phone', tk: TK || undefined, q: QP || undefined, r: RP ? RP.r : undefined, t: RP ? RP.t : undefined }); }
+  try { res = await api.post({ a: 'book', slot: G.sel, room: G.room, name: nameValue(), src: MODE === 'tablet' ? 'tablet' : 'phone', tk: TK || undefined, q: QP || undefined }); }
   catch (e) { res = { ok: false, error: 'other' }; }
   G.busy = false;
   const t = tt();
@@ -891,7 +872,7 @@ async function submitGuest() {
     if (document.activeElement) document.activeElement.blur();
     G.done = res; G.step = 'done'; G.sel = null;
     if (MODE === 'phone') saveMine({ date: res.date, slot: res.slot, day: res.day, end: res.end, room: res.room });
-    G.room = defRoom(); G.name = '';
+    G.room = ''; G.name = '';
     renderGuest(); startDone(); loadGuest();
     return;
   }
@@ -918,7 +899,7 @@ function startDone() {
   tick(); G.timer = setInterval(tick, 1000);
 }
 function clearDone() { if (G.timer) { clearInterval(G.timer); G.timer = null; } }
-function goHome() { clearDone(); G.step = 'list'; G.sel = null; G.done = null; G.err = ''; G.room = defRoom(); G.name = ''; G.busy = false; if (MODE === 'tablet') G.lang = 'ja'; renderGuest(); }
+function goHome() { clearDone(); G.step = 'list'; G.sel = null; G.done = null; G.err = ''; G.room = ''; G.name = ''; G.busy = false; if (MODE === 'tablet') G.lang = 'ja'; renderGuest(); }
 // 放置で最初の画面へ戻ったことを、数秒だけ知らせる（画面を触れば消える）
 function showIdleNotice() {
   G.idleNotice = true;
